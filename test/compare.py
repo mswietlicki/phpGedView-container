@@ -18,6 +18,7 @@ the password hash) and keeps its password in DIR/admin-password.txt.
 Exit code 0 when every page matches, 1 otherwise.
 """
 import argparse
+import collections
 import difflib
 import http.cookiejar
 import json
@@ -30,6 +31,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -218,9 +220,11 @@ class Site:
         return ok
 
     def logs(self):
-        out = sh("docker", "run", "--rm", "-v", f"{self.vol}:/d:ro", "alpine:3.22", "sh", "-c",
+        pgv = sh("docker", "run", "--rm", "-v", f"{self.vol}:/d:ro", "alpine:3.22", "sh", "-c",
                  "cat /d/pgv-*.log 2>/dev/null | tail -c 2000000", check=False)
-        return out, sh("docker", "logs", self.ctr, check=False) + sh("docker", "logs", self.ctr, check=False)
+        r = subprocess.run(["docker", "logs", self.ctr], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        return pgv, r.stdout + r.stderr
 
     def close(self):
         sh("docker", "rm", "-f", self.ctr, check=False)
@@ -235,16 +239,32 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 ERR = re.compile(r"(Fatal error|Parse error|Uncaught|<b>Warning</b>|<b>Deprecated</b>|<b>Notice</b>|ERROR \d+:)")
 
 
-def crawl(site, urls, outdir):
+def crawl(site, urls):
+    """Pages are kept in memory: writing thousands of files is slow on Windows."""
     res = {}
-    os.makedirs(outdir, exist_ok=True)
-    for i, u in enumerate(urls):
+    host = f"127.0.0.1:{site.port}"
+    for u in urls:
         code, body, loc = site.get(u)
-        body = normalise(body)
-        res[u] = {"code": code, "loc": normalise(loc), "len": len(body), "errors": sorted(set(ERR.findall(body)))}
-        with open(os.path.join(outdir, f"{i:05d}.html"), "w", encoding="utf-8") as f:
-            f.write(f"<!-- {u} {code} {loc} -->\n{body}")
+        body = normalise(body.replace(host, "HOST"))
+        res[u] = {"code": code, "loc": normalise(loc.replace(host, "HOST")), "body": body,
+                  "errors": sorted(set(ERR.findall(body)))}
     return res
+
+
+def run_site(name, image, port, port_in, extra, work, data_tgz, anon, adm, password, report):
+    print(f"[{name}] {image}: {len(anon)} anonymous pages, {len(adm)} admin pages", flush=True)
+    t = time.time()
+    s = Site(image, port, port_in, work, name, data_tgz, extra)
+    try:
+        r = {"anon": crawl(s, anon)}
+        if password:
+            r["login"] = s.login("pgvtest", password)
+            r["admin"] = crawl(s, adm) if r["login"] else {}
+        r["pgv_log"], r["server_log"] = s.logs()
+    finally:
+        s.close()
+    print(f"[{name}] done in {time.time() - t:.0f}s", flush=True)
+    report[name] = r
 
 
 def main():
@@ -258,10 +278,11 @@ def main():
     ap.add_argument("--add-admin", action="store_true")
     ap.add_argument("--php-image", default="php:8.0.30-cli-bullseye")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--port", type=int, default=28481)
+    ap.add_argument("--port", type=int, default=28481, help="old site's port; the new one uses the next")
     ap.add_argument("--new-env", action="append", default=[], metavar="NAME=VALUE",
                     help="environment variable for the new image, e.g. PGV_COOKIE_SECURE=0")
     a = ap.parse_args()
+    t0 = time.time()
     os.makedirs(a.out, exist_ok=True)
     work = tempfile.mkdtemp(dir=a.out, prefix="work-")
     data_tgz, ids, password = prepare_data(a.data, work, a.add_admin, a.php_image)
@@ -270,38 +291,44 @@ def main():
             f.write(f"pgvtest\n{password}\n")
     anon = urls_for(ids, a.limit, False)
     adm = urls_for(ids, a.limit, True) if password else []
+
+    # Both sites run at the same time, each requesting its pages in the same
+    # order, so hit counters and logs stay comparable. Ports are masked.
     report = {}
-    # Both sites use the same port, one after the other, so absolute URLs match.
-    for name, image, port, port_in in (("old", a.old, a.port, a.old_port_in), ("new", a.new, a.port, a.new_port_in)):
-        print(f"[{name}] {image}: {len(anon)} anonymous pages, {len(adm)} admin pages", flush=True)
+    threads = []
+    for name, image, port, port_in in (("old", a.old, a.port, a.old_port_in),
+                                       ("new", a.new, a.port + 1, a.new_port_in)):
         extra = [x for e in a.new_env for x in ("-e", e)] if name == "new" else []
-        s = Site(image, port, port_in, work, name, data_tgz, extra)
-        try:
-            r = {"anon": crawl(s, anon, os.path.join(a.out, name, "anon"))}
-            if password:
-                ok = s.login("pgvtest", password)
-                r["login"] = ok
-                r["admin"] = crawl(s, adm, os.path.join(a.out, name, "admin")) if ok else {}
-            r["pgv_log"], r["server_log"] = s.logs()
-        finally:
-            s.close()
-        report[name] = r
+        th = threading.Thread(target=run_site, args=(name, image, port, port_in, extra, work, data_tgz,
+                                                     anon, adm, password, report))
+        th.start()
+        threads.append(th)
+    for th in threads:
+        th.join()
     shutil.rmtree(work, ignore_errors=True)
-    # compare
+    if set(report) != {"old", "new"}:
+        raise SystemExit("a site failed to run, see above")
+
+    # Compare in memory; write only the pages that differ.
+    pages = os.path.join(a.out, "pages")
+    os.makedirs(pages, exist_ok=True)
     diffs, lines = 0, []
-    for part in ("anon", "admin"):
-        urls = anon if part == "anon" else adm
+    for part, urls in (("anon", anon), ("admin", adm)):
         for i, u in enumerate(urls):
             o, n = report["old"].get(part, {}).get(u), report["new"].get(part, {}).get(u)
             if not o or not n:
                 continue
-            fo = open(os.path.join(a.out, "old", part, f"{i:05d}.html"), encoding="utf-8").read().splitlines()
-            fn = open(os.path.join(a.out, "new", part, f"{i:05d}.html"), encoding="utf-8").read().splitlines()
-            if fo != fn:
+            if (o["code"], o["loc"], o["body"]) != (n["code"], n["loc"], n["body"]):
                 diffs += 1
-                d = list(difflib.unified_diff(fo, fn, f"old/{part}/{i:05d}", f"new/{part}/{i:05d}", n=1, lineterm=""))
-                lines.append(f"### [{part}] {u}  old={o['code']} new={n['code']}  ({len(d)} diff lines)")
-                lines += d[:60]
+                fo, fn = o["body"].splitlines(), n["body"].splitlines()
+                for side, body in (("old", o["body"]), ("new", n["body"])):
+                    with open(os.path.join(pages, f"{part}-{i:05d}-{side}.html"), "w", encoding="utf-8") as f:
+                        f.write(f"<!-- {u} {o['code'] if side == 'old' else n['code']} -->\n{body}")
+                only = len(set(fo) ^ set(fn))
+                lines.append(f"### [{part}] {u}  old={o['code']} new={n['code']}  ({only} lines differ, "
+                             f"pages/{part}-{i:05d}-*.html)")
+                if only <= 400:  # difflib is slow on pages that differ a lot
+                    lines += list(difflib.unified_diff(fo, fn, "old", "new", n=1, lineterm=""))[2:60]
             if n["errors"]:
                 lines.append(f"!!! [{part}] {u} new page shows: {n['errors']}")
     with open(os.path.join(a.out, "diff.txt"), "w", encoding="utf-8") as f:
@@ -311,14 +338,15 @@ def main():
             f.write(report[name]["pgv_log"])
         with open(os.path.join(a.out, f"{name}-server.log"), "w", encoding="utf-8") as f:
             f.write(report[name]["server_log"])
+    allv = lambda name: [v for p in ("anon", "admin") for v in report[name].get(p, {}).values()]
     summary = {
         "pages": len(anon) + len(adm),
         "differing": diffs,
         "login_old": report["old"].get("login"), "login_new": report["new"].get("login"),
-        "codes_new": {c: sum(1 for p in ("anon", "admin") for v in report["new"].get(p, {}).values() if v["code"] == c)
-                      for c in sorted({v["code"] for p in ("anon", "admin") for v in report["new"].get(p, {}).values()})},
-        "pages_with_errors_old": sum(1 for p in ("anon", "admin") for v in report["old"].get(p, {}).values() if v["errors"]),
-        "pages_with_errors_new": sum(1 for p in ("anon", "admin") for v in report["new"].get(p, {}).values() if v["errors"]),
+        "codes_new": dict(sorted(collections.Counter(v["code"] for v in allv("new")).items())),
+        "pages_with_errors_old": sum(1 for v in allv("old") if v["errors"]),
+        "pages_with_errors_new": sum(1 for v in allv("new") if v["errors"]),
+        "seconds": round(time.time() - t0),
     }
     print(json.dumps(summary, indent=1))
     sys.exit(0 if diffs == 0 else 1)
