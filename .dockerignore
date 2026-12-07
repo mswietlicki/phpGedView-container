@@ -1,0 +1,7 @@
+.git
+.github
+config
+index
+media
+README.md
+docker-compose.yml
