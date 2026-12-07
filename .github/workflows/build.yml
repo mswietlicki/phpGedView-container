@@ -1,0 +1,77 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: PHP syntax check (PHP 8.0, as deployed)
+        run: |
+          docker run --rm -v "$PWD/src:/src:ro" -w /src php:8.0.30-cli-bullseye \
+            sh -c 'find . -name "*.php" -print0 | xargs -0 -n1 -P4 php -n -l > /dev/null'
+
+  image:
+    runs-on: ubuntu-latest
+    needs: lint
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/phpgedview
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: phpgedview:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test
+        run: |
+          mkdir -p t/index t/media && cp src/config.dist t/index/config.php && chmod -R a+rwX t
+          docker run -d --name pgv -p 8080:80 \
+            -v "$PWD/t/index:/var/www/html/index" -v "$PWD/t/media:/var/www/html/media" \
+            -v "$PWD/t/index/config.php:/var/www/html/config.php" phpgedview:test
+          for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:8080/ && break; sleep 1; done
+          code() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/$1"; }
+          echo "/ -> $(code '')"; echo "/install.php -> $(code install.php)"
+          case "$(code '')" in 200|302) ;; *) docker logs pgv; exit 1;; esac
+          # The data folder must never be served (the image's index/.htaccess is
+          # hidden by the mount, so this checks the host folder's own copy).
+          printf 'Require all denied\n' > t/index/.htaccess
+          echo "/index/config.php -> $(code index/config.php)"
+          [ "$(code index/config.php)" = 403 ]
+          docker rm -f pgv
+      - name: Log in to ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
