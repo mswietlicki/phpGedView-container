@@ -1,0 +1,10 @@
+/*
+ * @version $Id: msie.css 7234 2019-06-28 00:15:34Z canajun2eh $
+ */
+.small_inner_block {
+	height: expression( this.scrollHeight > 159 ? "160px" : "auto" );
+}
+
+.normal_inner_block {
+	width: 100%;
+}
