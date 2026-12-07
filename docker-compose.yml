@@ -1,13 +1,17 @@
 # Local test run: docker compose up --build, then open http://localhost:8080
+# (plain HTTP, so session cookies must not be HTTPS-only; the installer is
+# open for a first setup).
 services:
   web:
     build: .
     image: ghcr.io/mswietlicki/phpgedview:local
     ports:
-      - "8080:80"
+      - "8080:8080"
     volumes:
       - ./media:/var/www/html/media
       - ./index:/var/www/html/index
       - ./config/config.php:/var/www/html/config.php
     environment:
       TZ: Europe/Warsaw
+      PGV_COOKIE_SECURE: "0"
+      PGV_ALLOW_INSTALL: "1"

@@ -1,15 +1,52 @@
 # PhpGedView image: the code in src/ (PhpGedView SVN trunk r7369 plus this repo's
-# changes) on the environment that has run the site since 2023.
+# changes) on PHP 8.4 with Apache, Debian 13.
 #
-# The base is the image published in 2023 (mswietlicki/phpgedview:latest, built
-# from phpGedView/Dockerfile in this repo's history): PHP 8.0.30 with Apache on
-# Debian 11, plus gd, pdo_mysql, pdo_odbc, sqlsrv and pdo_sqlsrv. It can't be
-# rebuilt any more: PHP 8.0 images only exist for Debian 11, whose security mirror
-# no longer serves packages. So it is pinned here as-is, and only the code comes
-# from this repo. The next step replaces it with a current PHP and Debian.
-FROM mswietlicki/phpgedview@sha256:913eae57b796f4c9192b340887da7ba01f348f22570a989363ab71a17618ea0d
+# - Apache listens on 8080 and the container runs as www-data, not root.
+# - The code belongs to root and can't be changed by the web server. Only the two
+#   mounted folders are writable: index/ (config.php, database, GEDCOM files, logs)
+#   and media/ (photos).
+# - Apache itself refuses index/, PHP in media/, the code folders, the SOAP and
+#   remote-link endpoints and the installer (docker/apache-phpgedview.conf), so
+#   nothing depends on .htaccess files any more.
+FROM php:8.4-apache-trixie@sha256:95c1a1dfaaffef4bcfee563838c50620457a3c00196c4bf5ddb66934d707fea2
 
-# Mount points: index/ holds config.php, the database, GEDCOM files and logs;
-# media/ holds photos. Both come from the host. index/.htaccess in the image is
-# hidden by the mount, so the host folder needs its own (see README).
-COPY src/ /var/www/html/
+RUN set -eux; \
+    savedAptMark="$(apt-mark showmanual)"; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends libfreetype-dev libjpeg62-turbo-dev libpng-dev libwebp-dev; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
+    docker-php-ext-install -j"$(nproc)" gd; \
+    apt-mark auto '.*' > /dev/null; \
+    apt-mark manual $savedAptMark; \
+    find /usr/local -type f -name '*.so*' -exec ldd '{}' ';' \
+      | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' \
+      | sort -u | xargs -r dpkg-query --search | cut -d: -f1 | sort -u | xargs -r apt-mark manual; \
+    apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
+    rm -rf /var/lib/apt/lists/*; \
+    php -m | grep -qx gd
+
+RUN set -eux; \
+    mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"; \
+    sed -ri 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf; \
+    sed -ri 's/<VirtualHost \*:80>/<VirtualHost *:8080>/' /etc/apache2/sites-available/000-default.conf; \
+    sed -ri 's/^ServerTokens .*/ServerTokens Prod/; s/^ServerSignature .*/ServerSignature Off/' /etc/apache2/conf-available/security.conf; \
+    a2enmod headers; \
+    a2disconf docker-php
+
+COPY docker/php-phpgedview.ini "$PHP_INI_DIR/conf.d/phpgedview.ini"
+COPY docker/apache-phpgedview.conf /etc/apache2/conf-available/phpgedview.conf
+RUN a2enconf phpgedview && apache2ctl -t
+
+COPY --chown=root:root --chmod=755 src/ /var/www/html/
+RUN set -eux; \
+    chown root:root /var/www/html; \
+    chmod 755 /var/www/html; \
+    find /var/www/html -type f -exec chmod 644 {} +
+
+# Session cookies are HTTPS-only by default. Set PGV_COOKIE_SECURE=0 only for
+# plain-HTTP tests, and PGV_ALLOW_INSTALL=1 only to run the installer.
+ENV PGV_COOKIE_SECURE=1 \
+    PGV_ALLOW_INSTALL=0
+
+USER www-data
+EXPOSE 8080
