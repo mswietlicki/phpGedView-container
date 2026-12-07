@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'pgvinfo.php');
-require './config.php';
+require './index/config.php';
 
 if (isset($_REQUEST['action'])) $action = $_REQUEST['action'];
 if (!isset($action)) $action = "";

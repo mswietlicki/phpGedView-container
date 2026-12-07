@@ -30,7 +30,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'ical.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/classes/class_person.php';
 require_once PGV_ROOT.'includes/classes/class_family.php';
 require_once PGV_ROOT.'includes/functions/functions_ical.php';

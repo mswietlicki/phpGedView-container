@@ -25,7 +25,7 @@
  * @subpackage Census Assistant
  * @version $Id: MEDIA_ctrl.php 7354 2022-10-27 18:46:54Z canajun2eh $
  */
-require_once './config.php';
+require_once './index/config.php';
 require_once PGV_ROOT.'includes/controllers/individual_ctrl.php'; 
 $controller = new IndividualController(); 
 $controller->init(); 

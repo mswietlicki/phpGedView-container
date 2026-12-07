@@ -29,7 +29,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'timeline.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/controllers/timeline_ctrl.php';
 
 $controller = new TimelineController();

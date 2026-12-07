@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'checklang.php');
-require './config.php';
+require './index/config.php';
 
 print_header("checklang");
 

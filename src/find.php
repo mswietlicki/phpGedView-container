@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'find.php');
-require './config.php';
+require './index/config.php';
 require PGV_ROOT.'includes/functions/functions_print_lists.php';
 
 $type           =safe_GET('type', PGV_REGEX_ALPHA, 'indi');

@@ -35,7 +35,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'media.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/functions/functions_print_lists.php';
 require_once PGV_ROOT.'includes/functions/functions_print_facts.php';
 require_once PGV_ROOT.'includes/functions/functions_edit.php';

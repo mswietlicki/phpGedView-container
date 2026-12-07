@@ -26,7 +26,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'addsearchlink.php');
-require './config.php';
+require './index/config.php';
 
 print_header($pgv_lang["title_search_link"], false);
 

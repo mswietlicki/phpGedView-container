@@ -26,7 +26,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'themechange.php');
-require './config.php';
+require './index/config.php';
 
 // Extract request variables
 $mytheme =safe_GET('mytheme');

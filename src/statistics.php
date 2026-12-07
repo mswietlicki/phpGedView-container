@@ -28,7 +28,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'statistics.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/classes/class_stats.php';
 
 print_header($pgv_lang["statistics"]);

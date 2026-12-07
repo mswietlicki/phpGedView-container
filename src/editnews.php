@@ -24,7 +24,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'editnews.php');
-require './config.php';
+require './index/config.php';
 
 $useFCK = file_exists(PGV_ROOT.'modules/FCKeditor/fckeditor.php');
 if($useFCK){

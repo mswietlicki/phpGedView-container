@@ -25,7 +25,7 @@
 */
 
 define('PGV_SCRIPT_NAME', 'autocomplete.php');
-require './config.php';
+require './index/config.php';
 header("Content-Type: text/plain; charset=$CHARACTER_SET");
 
 // We have finished writing to $_SESSION, so release the lock

@@ -24,7 +24,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'printlog.php');
-require './config.php';
+require './index/config.php';
 
 //-- only allow admins
 if (!PGV_USER_GEDCOM_ADMIN) {

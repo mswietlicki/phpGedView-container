@@ -26,7 +26,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'editconfig_gedcom.php');
-require './config.php';
+require './index/config.php';
 
 // editconfig_gedcom.php and uploadgedcom.php make extensive use of
 // import_request_variables and are heavily inter-dependent.

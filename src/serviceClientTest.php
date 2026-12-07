@@ -2,7 +2,7 @@
 <?php
 
 define('PGV_SCRIPT_NAME', 'serviceClientTest.php');
-require './config.php';
+require './index/config.php';
 
 ob_start();
 require_once './SOAP/Client.php';

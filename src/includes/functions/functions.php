@@ -333,8 +333,8 @@ function update_site_config($newconfig, $return = false) {
 	$errors = array();
 
 	//-- load the configuration file text
-	if (file_exists("config.php")) {
-		$configtext = file_get_contents("config.php");
+	if (file_exists("index/config.php")) {
+		$configtext = file_get_contents("index/config.php");
 	} else {
 		$configtext = file_get_contents("config.dist");
 	}
@@ -363,7 +363,7 @@ function update_site_config($newconfig, $return = false) {
 			return $configtext;
 		}
 
-		$fp = @fopen("config.php", "wb");
+		$fp = @fopen("index/config.php", "wb");
 		if (!$fp) {
 			$error['msg'] = $pgv_lang["pgv_config_write_error"];
 			$errors[] = $error;

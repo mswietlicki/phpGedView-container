@@ -26,7 +26,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'imageflush.php');
-require './config.php';
+require './index/config.php';
 
 /**
  * display any message as a PNG image

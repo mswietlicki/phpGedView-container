@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'inverselink.php');
-require './config.php';
+require './index/config.php';
 require PGV_ROOT.'includes/functions/functions_edit.php';
 	
 //-- page parameters and checking

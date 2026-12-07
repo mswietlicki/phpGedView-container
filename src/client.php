@@ -30,7 +30,7 @@
 */
 
 define('PGV_SCRIPT_NAME', 'client.php');
-require './config.php';
+require './index/config.php';
 require PGV_ROOT.'includes/functions/functions_edit.php';
 
 header("Content-Type: text/plain; charset=$CHARACTER_SET");

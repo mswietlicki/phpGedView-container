@@ -43,7 +43,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'famlist.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/functions/functions_print_lists.php';
 
 // We show three different lists:

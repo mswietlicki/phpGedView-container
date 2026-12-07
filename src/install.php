@@ -42,11 +42,11 @@ define('PGV_SCRIPT_NAME', 'install.php');
 //      Things work a LOT better if there's a config.php file
 //      Use the /config.dist file as a starting point
 
-if (!file_exists('./config.php')) {
-	copy('./config.dist', './config.php');		// config.php file is missing:  it's a new install
+if (!file_exists('./index/config.php')) {
+	copy('./config.dist', './index/config.php');		// config.php file is missing:  it's a new install
 }
 
-require_once './config.php';
+require_once './index/config.php';
 
 require_once PGV_ROOT.'includes/functions/functions_import.php';
 
@@ -303,7 +303,7 @@ switch($step) {
 				header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
 				header("Cache-Control: private",false); // required for certain browsers
 				header("Content-Type: text/text");
-				header('Content-Disposition: attachment; filename="config.php"');
+				header('Content-Disposition: attachment; filename="index/config.php"');
 				header("Content-length: ".strlen($ret));
 				header("Content-Transfer-Encoding: binary");
 				print $ret;
@@ -558,10 +558,10 @@ function checkEnvironment() {
 	//config.php file
 	print "<tr><td valign=\"top\">";
 	print $pgv_lang["checking_config.php"]."<br />";
-	if (!file_exists(PGV_ROOT.'config.php')) {
+	if (!file_exists(PGV_ROOT.'index/config.php')) {
 		print "<span class=\"error\">".$pgv_lang["config.php_missing"]."</span><br />".$pgv_lang["config.php_missing_instr"];
 	}
-	else if (!file_is_writeable('config.php')) {
+	else if (!file_is_writeable('index/config.php')) {
 		print "<span class=\"warning\">".$pgv_lang["config.php_not_writable"]."</span><br />".$pgv_lang["config.php_not_writable_instr"];
 	}
 	else {

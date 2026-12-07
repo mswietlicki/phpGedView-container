@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'changelog.php');
-require './config.php';
+require './index/config.php';
 
 if (!PGV_USER_GEDCOM_ADMIN) {
 	header('Location: login.php?url=admin.php');

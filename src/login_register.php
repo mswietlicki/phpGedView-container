@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'login_register.php');
-require './config.php';
+require './index/config.php';
 
 loadLangFile('pgv_confighelp');
 

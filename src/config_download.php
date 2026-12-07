@@ -25,14 +25,14 @@
 */
 
 define('PGV_SCRIPT_NAME', 'config_download.php');
-require './config.php';
+require './index/config.php';
 
 if (PGV_ADMIN_USER_EXISTS && !PGV_USER_IS_ADMIN && $CONFIGURED) {
 	header('Location: admin.php');
 	exit;
 }
 
-$file=safe_GET('file', PGV_REGEX_NOSCRIPT, 'config.php');
+$file=safe_GET('file', PGV_REGEX_NOSCRIPT, 'index/config.php');
 
 header('Content-Type: text/plain');
 header('Content-Disposition: attachment; filename="'.$file.'"');

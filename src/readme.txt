@@ -950,7 +950,7 @@ steps have to be made:
 DATABASE to Index
 --------------
  1.  Make sure you have all rights in the ./index/ folder on your web site
-     and on the file ./config.php
+     and on the file ./index/config.php
  2.  Copy the file config.php to configsql.php (or any other name) to
      backup the old configuration.  You may also use the Backup function
      from the Admin menu to backup all vital files before switching mode.
@@ -985,7 +985,7 @@ DATABASE to Index
 Index to DATABASE
 --------------
  1.  Make sure you have all rights in the ./index/ folder on your web site
-     and on the file ./config.php
+     and on the file ./index/config.php
  2.  Copy the file config.php to configindex.php (or any other name) to
      backup the old configuration.  You can also use the Backup function
      from the Admin menu to backup all vital files before switching mode.

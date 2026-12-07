@@ -28,7 +28,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'index_edit.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/index_cache.php';
 
 loadLangFile("pgv_confighelp");

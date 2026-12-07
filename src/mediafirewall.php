@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'mediafirewall.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/controllers/media_ctrl.php';
 
 // We have finished writing to $_SESSION, so release the lock

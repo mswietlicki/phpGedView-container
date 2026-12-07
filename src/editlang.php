@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'editlang.php');
-require './config.php';
+require './index/config.php';
 
 if (!PGV_USER_IS_ADMIN) {
 	header('Location: login.php?url=editlang.php');

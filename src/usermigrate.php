@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'usermigrate.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/controllers/usermigrate_ctrl.php';
 
 $controller = new UserMigrateController();

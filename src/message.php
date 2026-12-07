@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'message.php');
-require './config.php';
+require './index/config.php';
 
 loadLangFile("pgv_confighelp");
 

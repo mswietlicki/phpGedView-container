@@ -25,7 +25,7 @@
 */
 
 define('PGV_SCRIPT_NAME', 'branches.php');
-require './config.php';
+require './index/config.php';
 
 //-- const
 define('PGV_ICON_RINGS', "<img src=\"images/small/rings.gif\" alt=\"{$factarray["MARR"]}\" title=\"{$factarray["MARR"]}\" />");

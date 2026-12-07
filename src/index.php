@@ -27,12 +27,12 @@
 
 define('PGV_SCRIPT_NAME', 'index.php');
 
-if (!file_exists('./config.php')) {
+if (!file_exists('./index/config.php')) {
 		header('Location: install.php');	// config.php file is missing -- this must be a new install
 		exit;
 }
 
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/index_cache.php';
 require_once PGV_ROOT.'includes/functions/functions_print_facts.php';  //--needed for the expand url function in some of the blocks
 

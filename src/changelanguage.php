@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'changelanguage.php');
-require './config.php';
+require './index/config.php';
 
 loadLangFile("pgv_confighelp");
 

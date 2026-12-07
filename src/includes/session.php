@@ -436,7 +436,7 @@ if (!empty($_SERVER['HTTP_USER_AGENT'])) {
 }
 
 //-- load up the code to check for spiders
-require PGV_ROOT.'includes/session_spider.php';
+global $SEARCH_SPIDER; $SEARCH_SPIDER = false;
 
 // Start the php session
 // session_set_cookie_params($PGV_SESSION_TIME, PGV_SCRIPT_PATH);

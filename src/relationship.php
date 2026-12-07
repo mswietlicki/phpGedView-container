@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'relationship.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/functions/functions_charts.php';
 require_once PGV_ROOT.'includes/classes/class_person.php';
 

@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'individual.php');
-require './config.php';
+require './index/config.php';
 if (file_exists(PGV_ROOT.'modules/googlemap/defaultconfig.php')) {
 	include PGV_ROOT.'modules/googlemap/defaultconfig.php';
 }

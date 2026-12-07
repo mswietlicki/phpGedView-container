@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'downloadbackup.php');
-require './config.php';
+require './index/config.php';
 
 $fname=safe_GET('fname');
 

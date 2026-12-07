@@ -27,7 +27,7 @@
 //
 
 define('PGV_SCRIPT_NAME', 'gedcheck.php');
-require './config.php';
+require './index/config.php';
 
 // Must be an admin user to use this module
 if (!PGV_USER_GEDCOM_ADMIN) {

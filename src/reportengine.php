@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'reportengine.php');
-require './config.php';
+require './index/config.php';
 
 // We have finished writing to $_SESSION, so release the lock
 session_write_close();

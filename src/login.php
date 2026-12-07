@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'login.php');
-require './config.php';
+require './index/config.php';
 
 // Extract query parameters
 $url 	 =safe_POST('url',      PGV_REGEX_URL);

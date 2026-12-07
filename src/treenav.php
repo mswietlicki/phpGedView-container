@@ -29,7 +29,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'treenav.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/classes/class_treenav.php';
 
 $zoom = 0;

@@ -508,7 +508,7 @@ class stats_ui extends stats
 		if($params === null){$params = array();}
 		if(isset($params[0]) && $params[0] != ''){$fn = $params[0];}else{return '';}
 
-		if(!file_exists($fn) || stristr($fn, 'config.php')){return '';}
+		if(!file_exists($fn) || stristr($fn, 'index/config.php')){return '';}
 		ob_start();
 		include filename_decode(real_path($fn));
 		return trim(ob_get_clean());

@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'rss.php');
-require './config.php';
+require './index/config.php';
 
 if (isset($_SESSION["CLANGUAGE"])) $oldlang = $_SESSION["CLANGUAGE"];
 else $oldlang = "english";

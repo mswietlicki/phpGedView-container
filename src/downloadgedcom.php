@@ -26,7 +26,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'downloadgedcom.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/functions/functions_export.php';
 
 // Validate user parameters

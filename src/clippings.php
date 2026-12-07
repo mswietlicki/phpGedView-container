@@ -28,7 +28,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'clippings.php');
-require './config.php';
+require './index/config.php';
 require PGV_ROOT.'includes/controllers/clippings_ctrl.php';
 
 loadlangfile('pgv_admin');		// we need some definitions from this file, even when not logged in as admin

@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'uploadmedia.php');
-require './config.php';
+require './index/config.php';
 
 /**
  * This functions checks if an existing directory is physically writeable

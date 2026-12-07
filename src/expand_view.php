@@ -24,7 +24,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'expand_view.php');
-require './config.php';
+require './index/config.php';
 
 header("Content-Type: text/html; charset=$CHARACTER_SET");
 $pid = safe_GET_xref('pid');

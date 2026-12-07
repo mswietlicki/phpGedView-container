@@ -27,7 +27,7 @@
 */
 
 define('PGV_SCRIPT_NAME', 'ancestry.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/controllers/ancestry_ctrl.php';
 require_once PGV_ROOT.'includes/functions/functions_print_lists.php';
 

@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'gedrecord.php');
-require './config.php';
+require './index/config.php';
 
 require_once PGV_ROOT.'includes/classes/class_gedcomrecord.php';
 header("Content-Type: text/html; charset=$CHARACTER_SET");

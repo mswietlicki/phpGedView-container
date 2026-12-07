@@ -25,8 +25,8 @@
  */
 
 define('PGV_SCRIPT_NAME', 'editconfig_help.php');
-if (file_exists('./config.php')) {
-	require './config.php';
+if (file_exists('./index/config.php')) {
+	require './index/config.php';
 } else {
 	require './config.dist';
 }

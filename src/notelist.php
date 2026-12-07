@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'notelist.php');
-require './config.php';
+require './index/config.php';
 require_once PGV_ROOT.'includes/functions/functions_print_lists.php';
 
 print_header($pgv_lang['shared_note_list']);

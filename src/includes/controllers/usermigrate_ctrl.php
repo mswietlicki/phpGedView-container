@@ -147,7 +147,7 @@ class UserMigrateControllerRoot extends BaseController {
 
 		// Backup config.php
 		if (isset($_POST["um_config"])) {
-			$this->flist[] = "config.php";
+			$this->flist[] = "index/config.php";
 		}
 
 		// Backup gedcoms and media

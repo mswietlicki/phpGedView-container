@@ -29,7 +29,7 @@
 */
 
 define('PGV_SCRIPT_NAME', 'search_engine.php');
-require './config.php';
+require './index/config.php';
 
 loadLangFile('pgv_help');
 

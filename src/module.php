@@ -26,7 +26,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'module.php');
-require './config.php';
+require './index/config.php';
 
 // Simple mod system, based on the older phpnuke/postnuke
 define('PGV_MOD_SIMPLE', 1);

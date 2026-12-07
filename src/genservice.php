@@ -25,7 +25,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'genservice.php');
-// require './config.php';
+// require './index/config.php';
 
 $raw_post_data = @file_get_contents('php://input');		// superglobal $HTTP_RAW_POST_DATA deprecated in PHP 5.6 and removed in PHP 7.0
 
@@ -55,7 +55,7 @@ if(!isset($_SERVER['QUERY_STRING']) || strstr($_SERVER['QUERY_STRING'],'wsdl')==
 	}
 }
 
-require './config.php';
+require './index/config.php';
 
 /**
  * load up the service implementation

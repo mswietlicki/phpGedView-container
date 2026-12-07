@@ -27,7 +27,7 @@
  */
 
 define('PGV_SCRIPT_NAME', 'admin.php');
-require './config.php';
+require './index/config.php';
 
 if (!PGV_USER_GEDCOM_ADMIN) {
 	if (PGV_USER_ID) {
@@ -97,7 +97,7 @@ if (file_exists("img_editconfig.php")) {
 	$d_img_module_str = "<a href=\"img_editconfig.php?action=edit\">".$pgv_lang["img_admin_settings"]."</a><br />";
 }
 
-$err_write = file_is_writeable("config.php");
+$err_write = file_is_writeable("index/config.php");
 
 $verify_msg = false;
 $warn_msg = false;
