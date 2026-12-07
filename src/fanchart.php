@@ -316,6 +316,7 @@ function print_fan_chart($treeid, $fanw=640, $fandeg=270) {
 				echo "</a>";
 				echo "<br /><a href=\"pedigree.php?rootid=$pid\" >".$pgv_lang["index_header"]."</a>";
 				if (file_exists(PGV_ROOT.'modules/googlemap/pedigree_map.php')) {
+					loadLangFile('googlemap:lang'); // for $pgv_lang["pedigree_map"], as in functions_print.php
 					echo "<br /><a href=\"module.php?mod=googlemap&pgvaction=pedigree_map&rootid=".$pid."\" onmouseover=\"clear_family_box_timeout('".$pid.".".$count."');\" onmouseout=\"family_box_timeout('".$pid.".".$count."');\">".$pgv_lang["pedigree_map"]."</a>";
 				}
 				if (PGV_USER_GEDCOM_ID && PGV_USER_GEDCOM_ID!=$pid) {
