@@ -264,11 +264,24 @@ $start_time=microtime(true);
 // PGV_SCRIPT_NAME  = script.php  (already defined in the calling script)
 // PGV_QUERY_STRING = ?var=value (still TODO - need to refactor REQUEST_URI and QUERY_STRING)
 
+// Behind a reverse proxy that ends HTTPS (nginx-proxy-manager), Apache sees plain HTTP
+// on its own port (8080), not what the visitor used. So the scheme comes from the
+// proxy's X-Forwarded-Proto, and host and port from the Host header the visitor sent.
+// Both only shape the links in the answer to that same request.
+if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'])=='https') {
+	$_SERVER['HTTPS']='on';
+}
+if (!empty($_SERVER['HTTP_HOST']) && preg_match('/^(?:[a-z0-9.-]+|\[[0-9a-f:.]+\])(?::\d{1,5})?$/i', $_SERVER['HTTP_HOST'])) {
+	$pgv_host=$_SERVER['HTTP_HOST'];
+} else {
+	$pgv_host=(empty($_SERVER['SERVER_NAME']) ? '' : $_SERVER['SERVER_NAME']).
+		(empty($_SERVER['SERVER_PORT']) || $_SERVER['SERVER_PORT']==80 ? '' : ':'.$_SERVER['SERVER_PORT']);
+}
 define('PGV_SERVER_NAME',
 	(empty($_SERVER['HTTPS']) || !in_array($_SERVER['HTTPS'], array('1', 'on', 'On', 'ON')) ?  'http://' : 'https://').
-	(empty($_SERVER['SERVER_NAME']) ? '' : $_SERVER['SERVER_NAME']).
-	(empty($_SERVER['SERVER_PORT']) || $_SERVER['SERVER_PORT']==80 ? '' : ':'.$_SERVER['SERVER_PORT'])
+	$pgv_host
 );
+unset($pgv_host);
 
 // SCRIPT_NAME should always be correct, but is not always present.
 // PHP_SELF should always be present, but may have trailing path: /path/to/script.php/FOO/BAR

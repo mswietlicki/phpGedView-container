@@ -140,6 +140,10 @@ if(!loadCachedBlock($cacheControl, $rssStyle)){
 		}*/
 
 		// determine if to show parts of feed based on their exsistance in the blocks on index.php
+		// The blocks' default settings, for when the home page uses the default
+		// blocks (otherwise functions_rss reads settings that were never set).
+		require_once PGV_ROOT.'blocks/gedcom_stats.php';
+		require_once PGV_ROOT.'blocks/todays_events.php';
 		$blocks=  getBlocks(PGV_GEDCOM);
 		$main = $blocks["main"];
 
