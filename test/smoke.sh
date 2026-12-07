@@ -15,6 +15,8 @@ trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true; rm -rf "$T"' EXIT
 mkdir -p "$T/index" "$T/media"
 cp src/config.dist "$T/index/config.php"
 printf '<?php echo "ran";\n' > "$T/media/evil.php"
+cp "$T/media/evil.php" "$T/media/upper.PHP"
+mkdir -p "$T/media/thumbs" && cp "$T/media/evil.php" "$T/media/thumbs/evil.phtml"
 chmod -R a+rwX "$T"
 
 run() {
@@ -42,6 +44,8 @@ expect includes/session.php       '403'
 expect languages/lang.en.php      '403'
 expect config.php                 '403'
 expect media/evil.php             '403'
+expect media/upper.PHP            '403'
+expect media/thumbs/evil.phtml    '403'
 expect install.php                '403'
 expect genservice.php             '403'
 expect client.php                 '403'

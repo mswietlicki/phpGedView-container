@@ -34,6 +34,7 @@ RUN set -eux; \
     a2disconf docker-php
 
 COPY docker/php-phpgedview.ini "$PHP_INI_DIR/conf.d/phpgedview.ini"
+COPY docker/opcache-blacklist.txt /usr/local/etc/php/opcache-blacklist.txt
 COPY docker/apache-phpgedview.conf /etc/apache2/conf-available/phpgedview.conf
 RUN a2enconf phpgedview && apache2ctl -t
 
