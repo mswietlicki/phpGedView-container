@@ -87,7 +87,10 @@ if (!defined('PGV_PHPGEDVIEW')) {
 ?>
 <div id="header" class="<?php echo $TEXT_DIRECTION; ?>">
 <div class="site-header">
-	<div class="site-logo"><a href="index.php"><?php echo htmlspecialchars($HOME_SITE_TEXT ? $HOME_SITE_TEXT : $GEDCOM_TITLE); ?></a></div>
+	<?php $site_name = $HOME_SITE_TEXT ? $HOME_SITE_TEXT : $GEDCOM_TITLE; ?>
+	<div class="site-logo">
+		<a href="index.php"><?php if (trim($site_name) === "Świetliccy") { ?><img src="<?php echo PGV_THEME_DIR; ?>swietliccy.svg" width="247" height="55" alt="Świetliccy" /><?php } else { echo htmlspecialchars($site_name); } ?></a>
+	</div>
 	<div class="header-tools">
 		<?php if (empty($SEARCH_SPIDER)) { ?>
 		<form class="header-search" action="search.php" method="post">

@@ -1,12 +1,3 @@
-/*
- * Small refresh of the Standard theme, loaded after style.css and modules.css.
- * The layout, colours and icons stay as they were, so the site still looks and
- * works the way the family knows it. What changes: the site name replaces the
- * PhpGedView logo, a current system font, slightly larger text in the boxes,
- * softer borders and rounded corners. Charts keep their sizes (their boxes are
- * sized in pixels by the code).
- */
-
 body, body input, body select, body textarea, body button, body td, body th, body a, body div, body span {
 	font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -167,3 +158,38 @@ form[name="loginform"] input[type="submit"] {
 form[name="loginform"] input[type="submit"]:hover {
 	background-color: #5a68b0;
 }
+
+.site-logo img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+#topMenu [id$="_icon"][src*="/standard/"] {
+	padding: 0;
+}
+#topMenu td > div > a > img.icon[src*="/standard/"] {
+	width: 42px;
+	height: 42px;
+}
+.blockhc::before {
+	content: "";
+	display: inline-block;
+	width: 20px;
+	height: 20px;
+	margin-inline-end: 4px;
+	vertical-align: middle;
+	background: var(--section-icon, url("../../images/standard/notes.svg")) center / contain no-repeat;
+}
+#on_this_day_events, #upcoming_events, #yahrzeit { --section-icon: url("../../images/standard/calendar.svg"); }
+#gedcom_stats, #top10surnames, #top10givennames, #top10hits { --section-icon: url("../../images/standard/statistic.svg"); }
+[id^="random_picture"] { --section-icon: url("../../images/standard/media.svg"); }
+#recent_changes, #review_changes_block, #todo { --section-icon: url("../../images/standard/review.svg"); }
+#user_favorites, #gedcom_favorites { --section-icon: url("../../images/standard/favorites.svg"); }
+#charts_block { --section-icon: url("../../images/standard/pedigree.svg"); }
+#gedcom_welcome { --section-icon: url("../../images/standard/gedcom.svg"); }
+#user_welcome, #login_block, #logout_block { --section-icon: url("../../images/standard/mygedview.svg"); }
+#logged_in_users { --section-icon: url("../../images/standard/sfamily.svg"); }
+#user_messages { --section-icon: url("../../images/standard/messages.svg"); }
+#getting_started { --section-icon: url("../../images/standard/help.svg"); }
+#user_news, #gedcom_news, #rss_block { --section-icon: url("../../images/standard/reports.svg"); }
+#theme_select { --section-icon: url("../../images/standard/admin.svg"); }
