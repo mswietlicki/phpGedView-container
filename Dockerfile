@@ -8,6 +8,18 @@
 # - Apache itself refuses index/, PHP in media/, the code folders, the SOAP and
 #   remote-link endpoints and the installer (docker/apache-phpgedview.conf), so
 #   nothing depends on .htaccess files any more.
+
+# Leaflet, for the maps on OpenStreetMap (src/modules/googlemap/gmaps-leaflet.js).
+# npm checks the package against the registry's integrity hash.
+FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS leaflet
+WORKDIR /tmp/leaflet
+RUN set -eux; \
+    npm pack --silent leaflet@1.9.4; \
+    tar -xzf leaflet-1.9.4.tgz; \
+    mkdir -p /out/images; \
+    cp package/dist/leaflet.js package/dist/leaflet.css package/LICENSE /out/; \
+    cp package/dist/images/*.png /out/images/
+
 FROM php:8.4-apache-trixie@sha256:95c1a1dfaaffef4bcfee563838c50620457a3c00196c4bf5ddb66934d707fea2
 
 RUN set -eux; \
@@ -39,6 +51,7 @@ COPY docker/apache-phpgedview.conf /etc/apache2/conf-available/phpgedview.conf
 RUN a2enconf phpgedview && apache2ctl -t
 
 COPY --chown=root:root --chmod=755 src/ /var/www/html/
+COPY --from=leaflet --chown=root:root /out/ /var/www/html/modules/googlemap/leaflet/
 RUN set -eux; \
     chown root:root /var/www/html; \
     chmod 755 /var/www/html; \

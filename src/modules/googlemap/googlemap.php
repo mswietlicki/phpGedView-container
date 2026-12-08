@@ -310,9 +310,8 @@ function setup_map() {
 		return;
 	}
 	?>
-	<script async defer src="https://maps.googleapis.com/maps/api/js?key=<?php echo $GOOGLEMAP_API_KEY; ?>&language=<?php echo $language_settings[$LANGUAGE]['lang_short_cut']; ?>" type="text/javascript"></script>
+	<?php require_once PGV_ROOT.'modules/googlemap/map_scripts.php'; echo pgv_map_scripts(); ?>
 	<script src="modules/googlemap/pgvGoogleMap.js" type="text/javascript"></script>
-        <script src="modules/googlemap/infobubble.js" type="text/javascript"></script>
 	<script type="text/javascript">
 	  var GOOGLEMAP_MAP_TYPE = 0; //<?php echo $GOOGLEMAP_MAP_TYPE;?>;
 	  var minZoomLevel = <?php echo $GOOGLEMAP_MIN_ZOOM;?>;

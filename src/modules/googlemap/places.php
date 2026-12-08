@@ -619,11 +619,11 @@ foreach ($placelist as $place) {
 	if (($place["icon"] == NULL) || ($place["icon"] == "")) {
 		if (($place['lati'] == NULL) || ($place['long'] == NULL) || (($place['lati'] == "0") && ($place['long'] == "0"))) {
 			echo "&nbsp;";
-			echo "<img src=\"http://labs.google.com/ridefinder/images/mm_20_yellow.png\">";
+			echo "<span style=\"display:inline-block;width:10px;height:10px;border-radius:50%;background:#f2c200;border:1px solid #666\"></span>";
 		}
 		else {
 			echo "&nbsp;";
-			echo "<img src=\"http://labs.google.com/ridefinder/images/mm_20_red.png\">";
+			echo "<span style=\"display:inline-block;width:10px;height:10px;border-radius:50%;background:#d33;border:1px solid #666\"></span>";
 		}
 	} else {
 		echo "<img src=\"", $place["icon"], " \"width=\"25\" height=\"15\">";
