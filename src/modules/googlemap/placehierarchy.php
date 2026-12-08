@@ -177,8 +177,7 @@ function create_map() {
 	echo "background-image: url('images/loading.gif'); background-position: center; background-repeat: no-repeat; overflow: hidden;\"></div>";
 	?>
 	<!-- Start of map scripts -->
-	<script src="https://maps.googleapis.com/maps/api/js?key=<?php echo $GOOGLEMAP_API_KEY;
-		?>&amp;language=<?php echo $language_settings[$LANGUAGE]['lang_short_cut']; ?>" type="text/javascript"></script>
+	<?php require_once PGV_ROOT.'modules/googlemap/map_scripts.php'; echo pgv_map_scripts(); ?>
 	<script src="modules/googlemap/pgvGoogleMap.js" type="text/javascript"></script>
 	<?php
 	if (PGV_USER_IS_ADMIN) {

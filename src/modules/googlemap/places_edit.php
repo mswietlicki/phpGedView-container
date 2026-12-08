@@ -270,8 +270,7 @@ if ($action=="add") {
 }
 
 ?>
-	<script src="https://maps.googleapis.com/maps/api/js?key=<?php echo $GOOGLEMAP_API_KEY;
-		?>&language=<?php echo $language_settings[$LANGUAGE]['lang_short_cut']; ?>" type="text/javascript"></script>
+	<?php require_once PGV_ROOT.'modules/googlemap/map_scripts.php'; echo pgv_map_scripts(); ?>
 	<script type="text/javascript">
 <!--
 	if (window.attachEvent) {
@@ -559,7 +558,7 @@ if ($action=="add") {
 					var icon_type = "modules/googlemap/images/marker_yellow.png";
 					new google.maps.Marker({ position: {lat: <?=$parent_lati?>, lng: <?=$parent_long?>}, icon: icon_type, map: map});
 <?php			} else { ?>
-					new google.maps.Marker({ position: {lat: <?=$place_lati?>, lng: <?=$place_long?>}, icon: icon_type, map: map});
+					new google.maps.Marker({ position: {lat: <?=$place_lati?>, lng: <?=$place_long?>}, map: map});
 <?php			}
 			}
 			else { ?>
@@ -687,7 +686,7 @@ if ($action=="add") {
 					//x2 = Math.abs(360 / x1 );
 					//x3 = Math.log(x2) / Math.LN2;
 					//zoomlevel = Math.round(x3) - 2;
-				zoomlevel = Math.round(Math.log(Math.abs(360 / (place.geometry.viewport.getNorthEast().lat - place.geometry.viewport.getSouthWest().lat) )) / Math.LN2) - 2;
+				zoomlevel = Math.round(Math.log(Math.abs(360 / (place.geometry.viewport.getNorthEast().lat() - place.geometry.viewport.getSouthWest().lat() || 0.01) )) / Math.LN2) - 2;
 				marker = createMarker(point, name, zoomlevel);
 				// map.addOverlay(marker);
 				if (place.geometry.viewport) {

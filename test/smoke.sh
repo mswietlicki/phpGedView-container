@@ -52,6 +52,11 @@ expect client.php                 '403'
 expect addremotelink.php          '403'
 expect build.xml                  '403'
 expect config.dist                '403'
+# The maps: Leaflet (added at build time) and the adapter are served; the helper isn't.
+expect modules/googlemap/leaflet/leaflet.js             '200'
+expect modules/googlemap/leaflet/images/marker-icon.png '200'
+expect modules/googlemap/gmaps-leaflet.js               '200'
+expect modules/googlemap/map_scripts.php                '403'
 hdr=$(curl -s -D - -o /dev/null "http://127.0.0.1:$PORT/index.php")
 echo "$hdr" | grep -qi '^x-powered-by' && { echo "FAIL X-Powered-By is sent"; fail=1; } || echo "ok   no X-Powered-By"
 echo "$hdr" | grep -qi '^x-content-type-options: nosniff' && echo "ok   nosniff" || { echo "FAIL no nosniff"; fail=1; }

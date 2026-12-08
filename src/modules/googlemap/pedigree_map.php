@@ -383,8 +383,7 @@ echo "</div>";
 <!-- end of map display -->
 
 <!-- Start of map scripts -->
-<script src="https://maps.googleapis.com/maps/api/js?key=<?php echo $GOOGLEMAP_API_KEY; ?>" type="text/javascript"></script>
-<script src="modules/googlemap/infobubble.js" type="text/javascript"></script>
+<?php require_once PGV_ROOT.'modules/googlemap/map_scripts.php'; echo pgv_map_scripts(); ?>
 <script type="text/javascript">
 
 //<![CDATA[
