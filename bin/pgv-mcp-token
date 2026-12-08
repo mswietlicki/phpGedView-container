@@ -1,0 +1,85 @@
+#!/usr/bin/env php
+<?php
+/**
+ * pgv-mcp-token: hand out and revoke tokens for PhpGedView's MCP server (mcp.php).
+ * Run it in the container, as the web server's user (the image's default):
+ *
+ *   docker exec <container> pgv-mcp-token create <username> [label]
+ *   docker exec <container> pgv-mcp-token list
+ *   docker exec <container> pgv-mcp-token revoke <id|label>
+ *
+ * A token acts as the site account <username>: an agent using it sees what that
+ * person sees when logged in. It is printed once, by create, and only its
+ * SHA-256 is kept (index/mcp_tokens.php). The MCP server is off while no token
+ * exists.
+ */
+if (PHP_SAPI !== 'cli') exit(1);
+
+$root = getenv('PGV_ROOT') ?: '/var/www/html';
+require $root.'/includes/mcp/tokens.php';
+
+function usage() {
+	fwrite(STDERR, "usage: pgv-mcp-token create <username> [label] | list | revoke <id|label>\n");
+	exit(2);
+}
+
+function fail($msg) {
+	fwrite(STDERR, "pgv-mcp-token: $msg\n");
+	exit(1);
+}
+
+$cmd = $argv[1] ?? '';
+$tokens = pgv_mcp_tokens_read($root);
+
+if ($cmd == 'create') {
+	// Start PhpGedView without a web request, to look up the account. At the top
+	// level, not in a function: its settings are global variables.
+	chdir($root);
+	$_SERVER += array('REQUEST_URI' => '/index.php', 'SCRIPT_NAME' => '/index.php', 'PHP_SELF' => '/index.php',
+		'HTTP_HOST' => 'localhost', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80', 'REMOTE_ADDR' => '127.0.0.1',
+		'REQUEST_METHOD' => 'GET', 'HTTP_USER_AGENT' => 'PGVAgent/1.0 (pgv-mcp-token)');
+	define('PGV_SCRIPT_NAME', 'index.php');
+	ob_start();
+	require $root.'/config.php';
+	ob_end_clean();
+}
+
+switch ($cmd) {
+case 'create':
+	$user = $argv[2] ?? '';
+	if ($user === '') usage();
+	$label = $argv[3] ?? $user;
+	$uid = get_user_id($user);
+	if (!$uid) fail("no site account named $user");
+	if (!(get_user_setting($uid, 'verified') == 'yes' && get_user_setting($uid, 'verified_by_admin') == 'yes' || get_user_setting($uid, 'canadmin') == 'Y')) {
+		fail("$user may not log in (not verified or not approved), so its token wouldn't work");
+	}
+	foreach ($tokens as $t) {
+		if ($t['label'] === $label) fail("a token labelled $label exists; revoke it first or pick another label");
+	}
+	$token = 'pgvmcp_'.rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+	$hash = hash('sha256', $token);
+	$tokens[$hash] = array('id' => substr($hash, 0, 8), 'user' => $user, 'user_id' => (string)$uid, 'label' => $label, 'created' => date('c'));
+	if (!pgv_mcp_tokens_write($root, $tokens)) fail('cannot write '.pgv_mcp_tokens_path($root));
+	fwrite(STDERR, "Token {$tokens[$hash]['id']} ($label) acts as $user. It is shown only now:\n");
+	echo $token, "\n";
+	break;
+case 'list':
+	if (!$tokens) { echo "no tokens: the MCP server is off\n"; break; }
+	foreach ($tokens as $t) printf("%s  %-20s  as %-15s  since %s\n", $t['id'], $t['label'], $t['user'], $t['created']);
+	break;
+case 'revoke':
+	$which = $argv[2] ?? '';
+	if ($which === '') usage();
+	$left = array();
+	$gone = 0;
+	foreach ($tokens as $h => $t) {
+		if ($t['id'] === $which || $t['label'] === $which) $gone++; else $left[$h] = $t;
+	}
+	if (!$gone) fail("no token $which");
+	if (!pgv_mcp_tokens_write($root, $left)) fail('cannot write '.pgv_mcp_tokens_path($root));
+	echo "revoked $gone token(s)", $left ? '' : '; no tokens left, the MCP server is off', "\n";
+	break;
+default:
+	usage();
+}

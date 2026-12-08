@@ -52,6 +52,8 @@ RUN a2enconf phpgedview && apache2ctl -t
 
 COPY --chown=root:root --chmod=755 src/ /var/www/html/
 COPY --from=leaflet --chown=root:root /out/ /var/www/html/modules/googlemap/leaflet/
+# Tokens for the MCP server (mcp.php): docker exec <container> pgv-mcp-token create <username>
+COPY --chown=root:root --chmod=755 bin/pgv-mcp-token /usr/local/bin/pgv-mcp-token
 RUN set -eux; \
     chown root:root /var/www/html; \
     chmod 755 /var/www/html; \

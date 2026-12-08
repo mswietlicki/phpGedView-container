@@ -18,6 +18,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD/src:/src:ro" -w /src php:8.4-cli-trixie \
             sh -c 'find . -name "*.php" -print0 | xargs -0 -n1 -P4 php -n -l > /dev/null'
+          docker run --rm -v "$PWD/bin:/bin-pgv:ro" php:8.4-cli-trixie php -n -l /bin-pgv/pgv-mcp-token
 
   image:
     runs-on: ubuntu-latest
