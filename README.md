@@ -1,8 +1,8 @@
 # phpGedView-container
 
-[PhpGedView](https://wiki.phpgedview.net/) (PGV) is a web genealogy program: view and edit a family tree in the browser, with privacy settings, GEDCOM import and export, and photos. Its last release was 4.2.4 in 2011. Development stopped at version 4.3 in SVN trunk.
+PhpGedView (PGV) is a web genealogy program: view and edit a family tree in the browser, with privacy settings, GEDCOM import and export, and photos. Its last release was 4.2.4 in 2011. Development stopped at version 4.3 in SVN trunk.
 
-This repo keeps PhpGedView alive for a family site whose users know its screens well. The aim is to keep the look, the pages and the addresses exactly as they are, while bringing what is underneath up to date and making it secure.
+This repo keeps PhpGedView alive for a family site whose users know its screens well. The aim is to keep the pages, the addresses and the way things work as they are, while bringing what is underneath up to date and making it secure. Small visual changes are fine: the family should still find everything where it was.
 
 ## What's here
 
@@ -34,12 +34,24 @@ Since the PHP 8.4 image, Apache itself refuses `index/` and the other code folde
   - the SOAP web service and remote links (`genservice.php`, `client.php`, `addremotelink.php`);
   - command-line tools and build files.
 - Session cookies are HTTPS-only, can't be read by scripts, and aren't sent with requests from other sites. `X-Powered-By` is gone and `Server` doesn't show a version.
+- Behind a reverse proxy that ends HTTPS, links use the scheme from `X-Forwarded-Proto` and the host and port from the `Host` header, not Apache's own port 8080.
+- Browsers may keep styles and scripts for a day, icons and photos for a week. Uploads up to 25 MB a file.
 
 | Variable | Default | |
 |---|---|---|
 | `PGV_COOKIE_SECURE` | `1` | Set `0` only to log in over plain HTTP, such as a local test. |
 | `PGV_ALLOW_INSTALL` | `0` | Set `1` to open `install.php` for a first setup. |
-| `TZ` | | For example `Europe/Warsaw`. |
+| `PGV_DEFAULT_LANGUAGE` | `polish` | The language every visitor sees until they pick another one. A user's own setting still wins. Empty: the browser's language, as upstream. |
+| `TZ` | `Europe/Warsaw` | Also PHP's time zone, for "server time" and change dates. |
+
+## Changes to what visitors see
+
+- The site's name (`HOME_SITE_TEXT` in the tree's settings, here "Świetliccy") replaces the PhpGedView logo in the header. The page title no longer ends in "- PhpGedView".
+- The PhpGedView project's site and wiki are gone, so their links are too: the "Powered by" badge in the footer, the wiki entries in the Help menu, and the links in RSS, reports and the sample news text. Help texts still mention them.
+- The welcome page, unless an administrator has set up its blocks, shows changes waiting for review (editors only), today's and coming anniversaries, the tree's statistics and a random photo. Upstream also showed a cookie notice, a sample news item, empty favourites, the server time and who is logged in.
+- Photos without a title show their name ("Fredek") instead of their file path (`F:\Zdjecia\Rodzina\Fredek.jpg`).
+- A photo whose recorded file name differs from the file on disk only in case (`Adam.JPG` for `Adam.jpg`), or that sits in a subfolder of `media/`, is still found. Its thumbnail is made in the same subfolder of `media/thumbs/`.
+- `themes/standard/modern.css`: a current system font, 13px text in boxes and lists, rounded boxes and buttons. Layout, colours, icons and chart sizes are unchanged.
 
 ## Testing a change
 
@@ -48,9 +60,12 @@ Since the PHP 8.4 image, Apache itself refuses `index/` and the other code folde
 ```sh
 tar -czf index.tgz index            # on the server, from the folder that holds index/
 python test/compare.py --data index.tgz --add-admin --out cmp \
-    --old ghcr.io/mswietlicki/phpgedview:latest \
+    --old ghcr.io/mswietlicki/phpgedview:latest --old-port-in 8080 --old-env PGV_COOKIE_SECURE=0 \
     --new phpgedview:test --new-port-in 8080 --new-env PGV_COOKIE_SECURE=0
+python test/edits.py --data index.tgz --image phpgedview:test --port-in 8080 --env PGV_COOKIE_SECURE=0
 ```
+
+`test/edits.py` logs in as the test administrator, edits and accepts a record, uploads a photo, and checks that an uploaded `.php` file never runs.
 
 `cmp/diff.txt` lists every page that differs and any page that shows a PHP error. `cmp/*-server.log` and `cmp/*-pgv.log` hold Apache's and PhpGedView's logs from both runs.
 

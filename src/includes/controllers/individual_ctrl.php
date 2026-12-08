@@ -410,6 +410,7 @@ class IndividualControllerRoot extends BaseController {
 							$title = substr($title, 0, -(strlen($temp['extension'])+1));	// Strip the extension
 							}
 					}
+					if (function_exists('pgv_media_title')) $title = pgv_media_title($title, $firstmediarec["file"]);
 					$result .= '<sup>'.PrintReady($title).'</sup>';
 					$result .= '</center>';
 

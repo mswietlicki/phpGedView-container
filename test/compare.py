@@ -281,6 +281,8 @@ def main():
     ap.add_argument("--port", type=int, default=28481, help="old site's port; the new one uses the next")
     ap.add_argument("--new-env", action="append", default=[], metavar="NAME=VALUE",
                     help="environment variable for the new image, e.g. PGV_COOKIE_SECURE=0")
+    ap.add_argument("--old-env", action="append", default=[], metavar="NAME=VALUE",
+                    help="environment variable for the old image")
     a = ap.parse_args()
     t0 = time.time()
     os.makedirs(a.out, exist_ok=True)
@@ -298,7 +300,7 @@ def main():
     threads = []
     for name, image, port, port_in in (("old", a.old, a.port, a.old_port_in),
                                        ("new", a.new, a.port + 1, a.new_port_in)):
-        extra = [x for e in a.new_env for x in ("-e", e)] if name == "new" else []
+        extra = [x for e in (a.new_env if name == "new" else a.old_env) for x in ("-e", e)]
         th = threading.Thread(target=run_site, args=(name, image, port, port_in, extra, work, data_tgz,
                                                      anon, adm, password, report))
         th.start()

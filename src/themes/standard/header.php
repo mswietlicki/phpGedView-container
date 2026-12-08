@@ -74,10 +74,11 @@ if (!defined('PGV_PHPGEDVIEW')) {
 		<?php if (!empty($META_PAGE_TYPE)) {?><meta name="page-type" content="<?php echo htmlspecialchars($META_PAGE_TYPE); ?>" /><?php } ?>
 		<?php if (!empty($META_ROBOTS)) {?><meta name="robots" content="<?php echo htmlspecialchars($META_ROBOTS); ?>" /><?php } ?>
 		<?php if (!empty($META_REVISIT)) {?><meta name="revisit-after" content="<?php echo htmlspecialchars($META_REVISIT); ?>" /><?php } ?>
-		<meta name="generator" content="<?php echo PGV_PHPGEDVIEW, ' - ', PGV_PHPGEDVIEW_URL; ?>" />
+		<meta name="generator" content="<?php echo PGV_PHPGEDVIEW; ?>" />
 	<?php } ?>
 	<?php echo $javascript; ?>
 	<link type="text/css" href="<?php echo PGV_THEME_DIR?>modules.css" rel="Stylesheet" />
+	<link type="text/css" href="<?php echo PGV_THEME_DIR?>modern.css" rel="Stylesheet" />
 </head>
 <body id="body" <?php echo $bodyOnLoad; ?>>
 <!-- begin header section -->
@@ -87,7 +88,7 @@ if (!defined('PGV_PHPGEDVIEW')) {
 <div id="header" class="<?php echo $TEXT_DIRECTION; ?>">
 <table width="99%">
 	<tr>
-		<td><img src="<?php echo PGV_THEME_DIR; ?>header.jpg" width="281" height="50" alt="" /></td>
+		<td class="site-logo"><a href="index.php"><?php echo htmlspecialchars($HOME_SITE_TEXT ? $HOME_SITE_TEXT : $GEDCOM_TITLE); ?></a></td>
 		<td>
 			<table width="100%">
 			<tr>
@@ -110,9 +111,8 @@ if (!defined('PGV_PHPGEDVIEW')) {
 					<form action="search.php" method="post">
 						<input type="hidden" name="action" value="general" />
 						<input type="hidden" name="topsearch" value="yes" />
-						<input type="text" name="query" size="25" value="<?php echo $pgv_lang['search']?>"
-							onfocus="if (this.value == '<?php echo $pgv_lang['search']?>') this.value=''; focusHandler();"
-							onblur="if (this.value == '') this.value='<?php echo $pgv_lang['search']?>';" />
+						<input type="text" name="query" size="25" placeholder="<?php echo $pgv_lang['search']?>"
+							onfocus="focusHandler();" />
 						<input type="submit" name="search" value="&gt;" />
 					</form>
 				<?php } ?>

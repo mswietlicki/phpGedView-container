@@ -233,7 +233,7 @@ function get_medialist($currentdirOnly = false, $directory = "", $linkOnly = fal
 			$media["THUMBEXISTS"] = media_exists($media["THUMB"]);
 			$media["EXISTS"] = media_exists($fileName);
 		}
-		$media["TITL"] = $row->m_titl;
+		$media["TITL"] = pgv_media_title($row->m_titl, $row->m_file);
 		$media["GEDCOM"] = $row->m_gedrec;
 		$media["LEVEL"] = '0';
 		$media["LINKED"] = false;
@@ -786,7 +786,69 @@ function thumbnail_file($filename, $generateThumb = true, $overwrite = false) {
 * NOTE: The "QUIET" option is used during GEDCOM import, where we really don't need
 *  to know about every Media folder that's being created.
 */
+/**
+ * check_media_depth, plus a fallback for photos whose recorded name doesn't match
+ * the file on disk: the GEDCOM came from Windows, which ignores case ("Adam.JPG"
+ * for Adam.jpg) and kept the photos in subfolders (T:\FamilySearch\...\Adam.jpg
+ * is media/FamilySearch/.../Adam.jpg here). Only when the expected file is missing,
+ * only to an existing file of the same name, and never for "BACK" (used to work out
+ * folders for new uploads).
+ */
 function check_media_depth($filename, $truncate = "FRONT", $noise = "VERBOSE") {
+	$path = check_media_depth_upstream($filename, $truncate, $noise);
+	if ($truncate == "BACK" || empty($path) || isFileExternal($path) || file_exists(filename_decode($path))) {
+		return $path;
+	}
+	$found = pgv_find_media_file(basename(str_replace("\\", "/", $filename)));
+	return $found ? $found : $path;
+}
+
+/**
+ * The path of a file named $name (case ignored) under the media folder, outside
+ * thumbs/: in the media folder itself first, then anywhere below it. False if none.
+ */
+function pgv_find_media_file($name) {
+	global $MEDIA_DIRECTORY;
+	static $index = null;
+	if ($name === '' || $name === '.' || $name === '..') return false;
+	if ($index === null) {
+		$index = array();
+		$root = rtrim($MEDIA_DIRECTORY, '/');
+		if (is_dir($root)) {
+			$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+			foreach ($it as $file) {
+				$rel = substr($file->getPathname(), strlen($root) + 1);
+				if (!$file->isFile() || strncmp($rel, 'thumbs/', 7) == 0) continue;
+				$key = strtolower($file->getFilename());
+				$depth = substr_count($rel, '/');
+				// The shallowest match wins: media/x.jpg before media/sub/x.jpg.
+				if (!isset($index[$key]) || $depth < $index[$key][1]) {
+					$index[$key] = array($root.'/'.$rel, $depth);
+				}
+			}
+		}
+	}
+	$key = strtolower($name);
+	return isset($index[$key]) ? $index[$key][0] : false;
+}
+
+/**
+ * The title to show for a photo. Photos without a title of their own carry their
+ * file name as title, often a Windows path ("F:\Zdjecia\Rodzina\Fredek.jpg"):
+ * show just the name ("Fredek"). Real titles are returned unchanged.
+ */
+function pgv_media_title($title, $file='') {
+	$t = trim((string)$title);
+	if ($t === '') $t = (string)$file;
+	$name = basename(str_replace(chr(92), '/', $t));
+	if (($file !== '' && $name == basename(str_replace(chr(92), '/', $file))) || preg_match('#^[A-Za-z]:[/'.chr(92).chr(92).']#', $t)) {
+		$short = trim(str_replace('_', ' ', pathinfo($name, PATHINFO_FILENAME)));
+		if ($short !== '') return $short;
+	}
+	return $t;
+}
+
+function check_media_depth_upstream($filename, $truncate = "FRONT", $noise = "VERBOSE") {
 	global $MEDIA_DIRECTORY, $MEDIA_DIRECTORY_LEVELS, $MEDIA_EXTERNAL;
 	global $pgv_lang;
 
@@ -1940,7 +2002,13 @@ function generate_thumbnail($filename, $thumbnail, $verbose=false) {
 			$errorCode = 2;			// 2: Thumbnail directory is not writable
 			break;
 		}
-	
+		// A photo in a subfolder gets its thumbnail in the same subfolder of thumbs/.
+		$thumbDir = dirname(filename_decode($thumbnail));
+		if (strpos($thumbDir, '..') === false && !is_dir($thumbDir) && !@mkdir($thumbDir, 0777, true)) {
+			$errorCode = 2;
+			break;
+		}
+
 		// Can we generate thumbnails for this image type?
 		$parts = pathinfo_utf($filename);
 		if (isset($parts["extension"])) $ext = strtolower($parts["extension"]);

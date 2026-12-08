@@ -463,8 +463,9 @@ function print_header($title, $COMPLETE_HEADER=true) {
 	
 	header("Content-Type: text/html; charset=$CHARACTER_SET");
 
-	if (empty($META_TITLE)) $metaTitle = ' - '.PGV_PHPGEDVIEW;
-	else $metaTitle = " - ".$META_TITLE.' - '.PGV_PHPGEDVIEW;
+	// The page title no longer ends in " - PhpGedView" (the project's site is gone).
+	if (empty($META_TITLE)) $metaTitle = '';
+	else $metaTitle = " - ".$META_TITLE;
 
 	$title = PrintReady(stripLRMRLM(strip_tags($title.$metaTitle), TRUE));
 

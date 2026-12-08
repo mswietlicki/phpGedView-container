@@ -931,21 +931,7 @@ class MenuBar
 			$menu->addSubmenu($submenu);
 		}
 
-		//-- add wiki links
-		$menu->addSeparator();
-		$submenu = new Menu($pgv_lang["wiki_main_page"], PGV_PHPGEDVIEW_WIKI.'/en/index.php?title=Main_Page" target="_blank');
-		$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff", "", "icon_small_wiki");
-		$menu->addSubmenu($submenu);
-
-		$submenu = new Menu($pgv_lang["wiki_users_guide"], PGV_PHPGEDVIEW_WIKI.'/en/index.php?title=Users_Guide" target="_blank');
-		$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff", "", "icon_small_wiki");
-		$menu->addSubmenu($submenu);
-
-		if (PGV_USER_GEDCOM_ADMIN) {
-			$submenu = new Menu($pgv_lang["wiki_admin_guide"], PGV_PHPGEDVIEW_WIKI.'/en/index.php?title=Administrators_Guide" target="_blank');
-			$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff", "", "icon_small_wiki");
-			$menu->addSubmenu($submenu);
-		}
+		// The links to the PhpGedView wiki are gone: the wiki is no longer online.
 
 		//-- add contact links to help menu
 		$menu->addSeparator();

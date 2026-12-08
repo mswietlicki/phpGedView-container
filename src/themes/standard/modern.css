@@ -1,0 +1,87 @@
+/*
+ * Small refresh of the Standard theme, loaded after style.css and modules.css.
+ * The layout, colours and icons stay as they were, so the site still looks and
+ * works the way the family knows it. What changes: the site name replaces the
+ * PhpGedView logo, a current system font, slightly larger text in the boxes,
+ * softer borders and rounded corners. Charts keep their sizes (their boxes are
+ * sized in pixels by the code).
+ */
+
+body, body input, body select, body textarea, body button, body td, body th, body a, body div, body span {
+	font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* The site name in place of the PhpGedView logo. */
+.site-logo {
+	padding: 4px 16px 4px 8px;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+.site-logo a, .site-logo a:hover {
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: 38px;
+	font-weight: normal;
+	letter-spacing: 1px;
+	color: #3b4a8c;
+	text-decoration: none;
+}
+.site-logo a:hover {
+	color: #5a68b0;
+}
+
+/* Site title next to it. */
+#header .title {
+	font-size: 22px;
+	color: #333333;
+}
+
+/* Text in boxes, lists and facts: 13px instead of 12px. */
+.block, .facts_label, .facts_value, .list_label, .list_value, .list_label_wrap, .list_value_wrap,
+.optionbox, .descriptionbox, .topbottombar, .list_item {
+	font-size: 13px;
+}
+
+/* Boxes on the welcome page: softer border, a little air between them. */
+.block {
+	border-color: #b9c0e2;
+	border-radius: 6px;
+	margin-bottom: 10px;
+	padding: 4px;
+}
+.blockheader {
+	width: 100%;
+}
+.blockhc {
+	font-size: 14px;
+	padding: 2px 4px 4px 4px;
+}
+
+/* Buttons and fields. */
+input[type="submit"], input[type="button"], button {
+	border: 1px solid #9ca3d4;
+	border-radius: 4px;
+	background-color: #eef1fa;
+	color: #222222;
+	padding: 2px 10px;
+	cursor: pointer;
+}
+input[type="submit"]:hover, input[type="button"]:hover, button:hover {
+	background-color: #d6dcf2;
+}
+input[type="text"], input[type="password"], select, textarea {
+	border: 1px solid #9ca3d4;
+	border-radius: 3px;
+	padding: 2px 4px;
+}
+
+/* Links: same grey, underlined on hover instead of turning red. */
+a:hover {
+	color: #3b4a8c;
+	text-decoration: underline;
+}
+
+/* Footer: the version, for admins only, where the badge was. */
+.pgv-version {
+	color: #888888;
+	font-size: 11px;
+}

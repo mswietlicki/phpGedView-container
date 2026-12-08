@@ -651,8 +651,15 @@ foreach ($language_settings as $key => $value) {
 	$pgv_lang["lang_name_$key"] =$value['pgv_lang_self'];
 }
 
-// -- Determine which of PGV's supported languages is topmost in the browser's language list
-if ((empty($LANGUAGE) || $ENABLE_MULTI_LANGUAGE) && empty($_SESSION['CLANGUAGE']) && empty($SEARCH_SPIDER)) {
+// -- A fixed default language (PGV_DEFAULT_LANGUAGE, e.g. "polish") replaces the GEDCOM's
+// -- default and the browser's language list. A user's profile setting and the language
+// -- menu still override it.
+$pgv_default_language = strtolower((string)getenv('PGV_DEFAULT_LANGUAGE'));
+if ($pgv_default_language && isset($pgv_language[$pgv_default_language])) {
+	$LANGUAGE = $pgv_default_language;
+}
+// -- Otherwise determine which of PGV's supported languages is topmost in the browser's language list
+if (!($pgv_default_language && isset($pgv_language[$pgv_default_language])) && (empty($LANGUAGE) || $ENABLE_MULTI_LANGUAGE) && empty($_SESSION['CLANGUAGE']) && empty($SEARCH_SPIDER)) {
 	if (isset($HTTP_ACCEPT_LANGUAGE)) {
 		$browserLangPrefs = $HTTP_ACCEPT_LANGUAGE;
 	} elseif (!empty($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {

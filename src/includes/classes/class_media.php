@@ -61,6 +61,8 @@ class Media extends GedcomRecord {
 			$this->file = get_gedcom_value('FILE', 1, $data);
 		}
 		if (empty($this->title)) $this->title = $this->file;
+		// A tidy name instead of a file path (functions_mediadb.php isn't loaded for search engines).
+		if (function_exists('pgv_media_title')) $this->title = pgv_media_title($this->title, $this->file);
 
 		parent::__construct($data);
 	}

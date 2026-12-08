@@ -133,7 +133,7 @@ function lightbox_print_media_row($rtype, $rowm, $pid) {
 		$rawTitle = $rowm["m_titl"];
 		if (empty($rawTitle)) $rawTitle = get_gedcom_value("TITL", 2, $rowm["mm_gedrec"]);
 		if (empty($rawTitle)) $rawTitle = basename($rowm["m_file"]);
-		$mediaTitle = PrintReady(htmlspecialchars($rawTitle));
+		$mediaTitle = PrintReady(htmlspecialchars(pgv_media_title($rawTitle, $rowm["m_file"])));
 
 		$mainMedia = check_media_depth($rowm["m_file"], "NOTRUNC");
 		$mainFileExists = true;

@@ -239,20 +239,20 @@ if ($ctype=="user") {
 else {
 	$ublocks = getBlocks($GEDCOM);
 	if ((count($ublocks["main"])==0) && (count($ublocks["right"])==0)) {
+		// Only what the family uses: today's and coming anniversaries, the tree's
+		// statistics and a photo. (Upstream also showed a cookie notice, a sample news
+		// item, empty favourites, the server time and who is logged in.)
+		// Changes waiting for review are shown to editors only.
 		$ublocks["main"] = array();
-		$ublocks["main"][] = array("print_block_cookie_policy", $PGV_BLOCKS["print_block_cookie_policy"]["config"]);
-		$ublocks["main"][] = array("print_gedcom_stats", $PGV_BLOCKS["print_gedcom_stats"]["config"]);
-		$ublocks["main"][] = array("print_gedcom_news", $PGV_BLOCKS["print_welcome_block"]["config"]);
-		$ublocks["main"][] = array("print_gedcom_favorites", $PGV_BLOCKS["print_gedcom_news"]["config"]);
 		$ublocks["main"][] = array("review_changes_block", $PGV_BLOCKS["review_changes_block"]["config"]);
+		$ublocks["main"][] = array("print_todays_events", $PGV_BLOCKS["print_todays_events"]["config"]);
+		$ublocks["main"][] = array("print_upcoming_events", $PGV_BLOCKS["print_upcoming_events"]["config"]);
+		$ublocks["main"][] = array("print_gedcom_stats", $PGV_BLOCKS["print_gedcom_stats"]["config"]);
 
 		$ublocks["right"] = array();
-		$ublocks["right"][] = array("print_gedcom_block", $PGV_BLOCKS["print_gedcom_block"]["config"]);
 		if ($MULTI_MEDIA) {			// Is this feature enabled?
 			$ublocks["right"][] = array("print_random_media", $PGV_BLOCKS["print_random_media"]["config"]);
 		}
-		$ublocks["right"][] = array("print_todays_events", $PGV_BLOCKS["print_todays_events"]["config"]);
-		$ublocks["right"][] = array("print_logged_in_users", $PGV_BLOCKS["print_logged_in_users"]["config"]);
 	}
 }
 

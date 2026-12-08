@@ -80,6 +80,7 @@ function media_reorder_row($rtype, $rowm, $pid) {
         if (!empty($subtitle)) $mediaTitle = $subtitle;
 		$mainMedia = check_media_depth($rowm["m_file"], "NOTRUNC");
         if ($mediaTitle=="") $mediaTitle = basename($rowm["m_file"]);
+        $mediaTitle = pgv_media_title($mediaTitle, $rowm["m_file"]);
 
 		print "\n" . "<table class=\"pic\"><tr>" . "\n";
 		print "<td width=\"80\" valign=\"top\" align=\"center\" >". "\n";
