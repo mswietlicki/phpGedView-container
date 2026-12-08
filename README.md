@@ -46,12 +46,12 @@ Since the PHP 8.4 image, Apache itself refuses `index/` and the other code folde
 
 ## Changes to what visitors see
 
-- The site's name (`HOME_SITE_TEXT` in the tree's settings, here "Świetliccy") replaces the PhpGedView logo in the header. The page title no longer ends in "- PhpGedView".
+- The header is one row: the site's name (`HOME_SITE_TEXT` in the tree's settings, here "Świetliccy") instead of the PhpGedView logo and the tree's title, then search, language and a large login button (logged in: the user's name, Administration and Log out). The login page has larger fields and button. The page title no longer ends in "- PhpGedView".
 - The PhpGedView project's site and wiki are gone, so their links are too: the "Powered by" badge in the footer, the wiki entries in the Help menu, and the links in RSS, reports and the sample news text. Help texts still mention them.
 - The welcome page, unless an administrator has set up its blocks, shows changes waiting for review (editors only), today's and coming anniversaries, the tree's statistics and a random photo. Upstream also showed a cookie notice, a sample news item, empty favourites, the server time and who is logged in.
 - Photos without a title show their name ("Fredek") instead of their file path (`F:\Zdjecia\Rodzina\Fredek.jpg`).
 - A photo whose recorded file name differs from the file on disk only in case (`Adam.JPG` for `Adam.jpg`), or that sits in a subfolder of `media/`, is still found. Its thumbnail is made in the same subfolder of `media/thumbs/`.
-- `themes/standard/modern.css`: a current system font, 13px text in boxes and lists, rounded boxes and buttons. Layout, colours, icons and chart sizes are unchanged.
+- `themes/standard/modern.css`: a current system font, 13px text in boxes and lists, rounded boxes and buttons. Layout, colours, icons and chart sizes are unchanged. Its link carries the file's time (`?v=`), so a new version loads at once despite browser caching.
 
 ## Testing a change
 

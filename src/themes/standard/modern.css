@@ -11,28 +11,82 @@ body, body input, body select, body textarea, body button, body td, body th, bod
 	font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* The site name in place of the PhpGedView logo. */
-.site-logo {
-	padding: 4px 16px 4px 8px;
-	white-space: nowrap;
-	vertical-align: middle;
+/* Header: the site name on the left; search, language and login in one row on
+   the right, all on the same middle line. */
+.site-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px 24px;
+	padding: 8px 12px 10px 8px;
 }
 .site-logo a, .site-logo a:hover {
 	font-family: Georgia, "Times New Roman", serif;
-	font-size: 38px;
-	font-weight: normal;
+	font-size: 40px;
+	line-height: 1.1;
 	letter-spacing: 1px;
 	color: #3b4a8c;
 	text-decoration: none;
+	white-space: nowrap;
 }
 .site-logo a:hover {
 	color: #5a68b0;
 }
+.header-tools {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px 14px;
+}
+.header-tools form, .header-tools .lang_form, .header-tools div {
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.header-tools input[type="text"], .header-tools select {
+	height: 32px;
+	box-sizing: border-box;
+	font-size: 14px;
+}
+.header-tools input[type="submit"] {
+	height: 32px;
+	font-size: 14px;
+}
 
-/* Site title next to it. */
-#header .title {
-	font-size: 22px;
-	color: #333333;
+/* Login: a large, filled button that can't be missed. Logged in: the user's
+   name and plain buttons. */
+.header-button, .header-button:hover {
+	display: inline-block;
+	padding: 6px 14px;
+	border: 1px solid #9ca3d4;
+	border-radius: 6px;
+	background-color: #eef1fa;
+	color: #222222;
+	font-size: 14px;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.header-button:hover {
+	background-color: #d6dcf2;
+}
+.header-login, .header-login:hover {
+	padding: 8px 26px;
+	border-color: #3b4a8c;
+	background-color: #3b4a8c;
+	color: #ffffff;
+	font-size: 17px;
+	font-weight: bold;
+}
+.header-login:hover {
+	background-color: #5a68b0;
+}
+.header-username {
+	font-size: 14px;
+	font-weight: bold;
+	color: #3b4a8c;
+	white-space: nowrap;
 }
 
 /* Text in boxes, lists and facts: 13px instead of 12px. */
@@ -84,4 +138,32 @@ a:hover {
 .pgv-version {
 	color: #888888;
 	font-size: 11px;
+}
+
+/* The login page: larger fields and a large login button. */
+form[name="loginform"] .topbottombar {
+	font-size: 16px;
+	padding: 8px;
+}
+form[name="loginform"] .descriptionbox, form[name="loginform"] .optionbox {
+	font-size: 15px;
+	padding: 8px;
+}
+form[name="loginform"] input[name="username"], form[name="loginform"] input[name="password"] {
+	font-size: 16px;
+	height: 36px;
+	width: 220px;
+	box-sizing: border-box;
+}
+form[name="loginform"] input[type="submit"] {
+	padding: 8px 30px;
+	border-color: #3b4a8c;
+	background-color: #3b4a8c;
+	color: #ffffff;
+	font-size: 17px;
+	font-weight: bold;
+	border-radius: 6px;
+}
+form[name="loginform"] input[type="submit"]:hover {
+	background-color: #5a68b0;
 }
