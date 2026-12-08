@@ -38,9 +38,8 @@ echo "</div> <!-- closing div id=\"content\" -->";
 
 <br /><div align="center" style="width:99%;">
 <br />
-<a href="<?php echo PGV_PHPGEDVIEW_URL; ?>" target="_blank">
-	<img src="<?php echo $PGV_IMAGE_DIR, '/', $PGV_IMAGES['gedview']['other']; ?>" width="100" height="45" border="0" alt="<?php echo PGV_PHPGEDVIEW, PGV_USER_IS_ADMIN? (" - " .PGV_VERSION_TEXT): ""; ?>"
-		title="<?php echo PGV_PHPGEDVIEW, PGV_USER_IS_ADMIN? (" - " .PGV_VERSION_TEXT): "" ;?>" /></a><br />
+<?php // The "Powered by PhpGedView" badge linked to the project's site, which is gone.
+if (PGV_USER_IS_ADMIN) echo '<span class="pgv-version">', PGV_PHPGEDVIEW, ' ', PGV_VERSION_TEXT, '</span><br />'; ?>
 <br /><br />
 <?php
 if (empty($SEARCH_SPIDER)) {	// Don't show "Printer-friendly version" link, execution stats, or pending changes link to search engines

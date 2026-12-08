@@ -1463,7 +1463,7 @@ $pgv_lang["hit_count"]				= "Odwiedzin:";
 $pgv_lang["phpgedview_message"]		= "Wiadomość";
 $pgv_lang["common_surnames"]		= "Najczęstsze nazwiska";
 $pgv_lang["default_news_title"]		= "Witaj w swojej genealogii";
-$pgv_lang["default_news_text"]		= "Informacje genealogiczne na tej stronie są wyświetlane dzięki <a href=\"http://www.phpgedview.net/\" target=\"_blank\">PhpGedView</a>. Ta strona jest wprowadzeniem i przeglądem tej genealogii. Aby rozpocząć pracę z danymi, wybierz jeden z diagramów z menu Diagramy powyżej, przejdź do listy osób, lub skorzystaj z wyszukiwarki nazwisk, lub miejsc.<br /><br />Jeśli masz kłopoty z korzystaniem ze strony, możesz kliknąć ikonkę pomocy, aby uzyskać informacje dotyczące strony, którą właśnie widzisz.<br /><br />Dziękujemy za odwiedzenie naszej strony.";
+$pgv_lang["default_news_text"]		= "Ta strona jest wprowadzeniem i przeglądem tej genealogii. Aby rozpocząć pracę z danymi, wybierz jeden z diagramów z menu Diagramy powyżej, przejdź do listy osób, lub skorzystaj z wyszukiwarki nazwisk, lub miejsc.<br /><br />Jeśli masz kłopoty z korzystaniem ze strony, możesz kliknąć ikonkę pomocy, aby uzyskać informacje dotyczące strony, którą właśnie widzisz.<br /><br />Dziękujemy za odwiedzenie naszej strony.";
 $pgv_lang["reset_default_blocks"]	= "Przywróć domyślne bloki";
 $pgv_lang["recent_changes"]			= "Ostatnie zmiany";
 $pgv_lang["recent_changes_block"]	= "Blok ostatnich zmian";

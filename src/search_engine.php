@@ -43,7 +43,7 @@ if ($rtl_stylesheet && $TEXT_DIRECTION=='rtl') {
 	echo '<link rel="stylesheet" href="', $rtl_stylesheet, '" type="text/css" media="all" />';
 }
 echo '<meta name="robots" content="noindex,follow" />';
-echo '<meta name="generator" content="', PGV_PHPGEDVIEW, ' - ', PGV_PHPGEDVIEW_URL, '" />';
+echo '<meta name="generator" content="', PGV_PHPGEDVIEW, '" />';
 echo '<title>', $pgv_lang['label_search_engine_detected'], '</title>';
 echo '</head><body>';
 echo '<div class="helptext">', print_text('search_engine_landing_page', 0, 1);

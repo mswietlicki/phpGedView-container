@@ -92,7 +92,7 @@ if(!loadCachedBlock($cacheControl, $rssStyle)){
 	$author=getUserFullName($CONTACT_EMAIL);
 
 	$feed = new UniversalFeedCreator();
-	$feed->generator = PGV_PHPGEDVIEW_URL;
+	$feed->generator = PGV_PHPGEDVIEW;
 	$feed->title = get_gedcom_setting(PGV_GED_ID, 'title');
 	$feed->language = $lang_short_cut[$LANGUAGE]; //$lang_langcode[$LANGUAGE];
 	$feed->descriptionHtmlSyndicated = true;
@@ -110,7 +110,7 @@ if(!loadCachedBlock($cacheControl, $rssStyle)){
 	$image = new FeedImage();
 	$image->title = $pgv_lang["rss_logo_descr"];
 	$image->url = $SERVER_URL."images/gedview.gif";
-	$image->link = PGV_PHPGEDVIEW_URL;
+	$image->link = $SERVER_URL;
 	$image->description = $pgv_lang["rss_logo_descr"];
 	$image->descriptionHtmlSyndicated = true;
 	//$feed->descriptionTruncSize = 500; // does not make sense to truncate HTML since it will result in unpredictable output

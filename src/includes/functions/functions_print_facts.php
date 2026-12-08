@@ -659,7 +659,7 @@ function print_media_links($factrec, $level, $pid='') {
 			$mainMedia = check_media_depth($row["m_file"], "NOTRUNC");
 			$thumbnail = thumbnail_file($mainMedia, true, false, $pid);
 			$isExternal = isFileExternal($row["m_file"]);
-			$mediaTitle = $row["m_titl"];
+			$mediaTitle = pgv_media_title($row["m_titl"], $row["m_file"]);
 
 			// Determine the size of the mediafile
 			$imgsize = findImageSize($mainMedia);
@@ -1493,6 +1493,7 @@ function print_main_media_row($rtype, $rowm, $pid) {
 		if (!empty($subtitle)) $mediaTitle = $subtitle;
 		$mainMedia = check_media_depth($rowm["m_file"], "NOTRUNC");
 		if ($mediaTitle=="") $mediaTitle = basename($rowm["m_file"]);
+		$mediaTitle = pgv_media_title($mediaTitle, $rowm["m_file"]);
 
 		$imgsize = findImageSize($mainMedia);
 		$imgwidth = $imgsize[0]+40;

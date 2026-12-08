@@ -46,8 +46,12 @@ RUN set -eux; \
 
 # Session cookies are HTTPS-only by default. Set PGV_COOKIE_SECURE=0 only for
 # plain-HTTP tests, and PGV_ALLOW_INSTALL=1 only to run the installer.
+# PGV_DEFAULT_LANGUAGE is the language for every visitor until they pick another one
+# (empty: the browser's language, as upstream). TZ is also PHP's time zone.
 ENV PGV_COOKIE_SECURE=1 \
-    PGV_ALLOW_INSTALL=0
+    PGV_ALLOW_INSTALL=0 \
+    PGV_DEFAULT_LANGUAGE=polish \
+    TZ=Europe/Warsaw
 
 USER www-data
 EXPOSE 8080

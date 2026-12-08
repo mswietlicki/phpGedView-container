@@ -74,10 +74,11 @@ if (!defined('PGV_PHPGEDVIEW')) {
 		<?php if (!empty($META_PAGE_TYPE)) {?><meta name="page-type" content="<?php echo htmlspecialchars($META_PAGE_TYPE); ?>" /><?php } ?>
 		<?php if (!empty($META_ROBOTS)) {?><meta name="robots" content="<?php echo htmlspecialchars($META_ROBOTS); ?>" /><?php } ?>
 		<?php if (!empty($META_REVISIT)) {?><meta name="revisit-after" content="<?php echo htmlspecialchars($META_REVISIT); ?>" /><?php } ?>
-		<meta name="generator" content="<?php echo PGV_PHPGEDVIEW, ' - ', PGV_PHPGEDVIEW_URL; ?>" />
+		<meta name="generator" content="<?php echo PGV_PHPGEDVIEW; ?>" />
 	<?php } ?>
 	<?php echo $javascript; ?>
 	<link type="text/css" href="<?php echo PGV_THEME_DIR?>modules.css" rel="Stylesheet" />
+	<link type="text/css" href="<?php echo PGV_THEME_DIR, 'modern.css?v=', @filemtime(PGV_ROOT.PGV_THEME_DIR.'modern.css'); ?>" rel="Stylesheet" />
 </head>
 <body id="body" <?php echo $bodyOnLoad; ?>>
 <!-- begin header section -->
@@ -85,44 +86,38 @@ if (!defined('PGV_PHPGEDVIEW')) {
 	if (!$PRINTER_FRIENDLY && $COMPLETE_HEADER) {
 ?>
 <div id="header" class="<?php echo $TEXT_DIRECTION; ?>">
-<table width="99%">
-	<tr>
-		<td><img src="<?php echo PGV_THEME_DIR; ?>header.jpg" width="281" height="50" alt="" /></td>
-		<td>
-			<table width="100%">
-			<tr>
-				<td align="center" valign="top">
-					<div class="title" style="<?php echo $TEXT_DIRECTION=="rtl"?"left":"right"; ?>">
-					<?php echo PrintReady($GEDCOM_TITLE, true); ?>
-					</div>
-					<br />
-					<br />
-					<?php print_user_links(true); ?>
-				</td>
-				<?php if (empty($SEARCH_SPIDER)) { ?>
-				<td align="<?php echo $TEXT_DIRECTION=="rtl"?"left":"right"; ?>" valign="middle" >
-					<?php print_lang_form(); ?>
-					<?php print_theme_dropdown(); ?>
-				</td>
-				<?php } ?>
-					<td align="<?php echo $TEXT_DIRECTION=="rtl"?"left":"right"; ?>" valign="middle" >
-				<?php if (empty($SEARCH_SPIDER)) { ?>
-					<form action="search.php" method="post">
-						<input type="hidden" name="action" value="general" />
-						<input type="hidden" name="topsearch" value="yes" />
-						<input type="text" name="query" size="25" value="<?php echo $pgv_lang['search']?>"
-							onfocus="if (this.value == '<?php echo $pgv_lang['search']?>') this.value=''; focusHandler();"
-							onblur="if (this.value == '') this.value='<?php echo $pgv_lang['search']?>';" />
-						<input type="submit" name="search" value="&gt;" />
-					</form>
-				<?php } ?>
-					<?php print_favorite_selector(); ?>
-				</td>
-			</tr>
-			</table>
-		</td>
-	</tr>
-</table>
+<div class="site-header">
+	<div class="site-logo"><a href="index.php"><?php echo htmlspecialchars($HOME_SITE_TEXT ? $HOME_SITE_TEXT : $GEDCOM_TITLE); ?></a></div>
+	<div class="header-tools">
+		<?php if (empty($SEARCH_SPIDER)) { ?>
+		<form class="header-search" action="search.php" method="post">
+			<input type="hidden" name="action" value="general" />
+			<input type="hidden" name="topsearch" value="yes" />
+			<input type="text" name="query" size="22" placeholder="<?php echo $pgv_lang['search']?>" onfocus="focusHandler();" />
+			<input type="submit" name="search" value="<?php echo $pgv_lang['search']?>" />
+		</form>
+		<div class="header-lang"><?php print_lang_form(); ?></div>
+		<?php print_theme_dropdown(); ?>
+		<?php print_favorite_selector(); ?>
+		<div class="header-user">
+		<?php
+		// Login: one large, clear button. Logged in: the user's name, and buttons
+		// for administration (admins) and logging out.
+		global $LOGIN_URL;
+		if (PGV_USER_ID) {
+			echo '<a class="header-username" href="edituser.php" title="', $pgv_lang['logged_in_as'], ' ', htmlspecialchars(PGV_USER_NAME), '">', htmlspecialchars(getUserFullName(PGV_USER_ID)), '</a>';
+			if (PGV_USER_GEDCOM_ADMIN) {
+				echo '<a class="header-button" href="admin.php">', $pgv_lang['admin'], '</a>';
+			}
+			echo '<a class="header-button" href="index.php?logout=1">', $pgv_lang['logout'], '</a>';
+		} elseif (PGV_SCRIPT_NAME!='login.php') {
+			echo '<a class="header-button header-login" href="', $LOGIN_URL, '?url=', rawurlencode(PGV_SCRIPT_NAME.decode_url(normalize_query_string(normalize_query_string($QUERY_STRING.'&amp;logout=').'&amp;ged='.$GEDCOM))), '">', $pgv_lang['login'], '</a>';
+		}
+		?>
+		</div>
+		<?php } ?>
+	</div>
+</div>
 <?php include($toplinks);
 } ?>
 <!-- end header section -->
