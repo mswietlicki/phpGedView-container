@@ -13,6 +13,8 @@ This repo keeps PhpGedView alive for a family site whose users know its screens 
 | `docker/` | The image's Apache and PHP settings. |
 | `test/smoke.sh` | Starts an image on an empty site and checks what must and must not be served. |
 | `test/compare.py` | Serves the same data from two images and diffs every page (see "Testing a change"). |
+| `test/mcp_test.py` | Tests the MCP server on a copy of a site's data (see "MCP server for AI agents"). |
+| `src/mcp.php`, `src/includes/mcp/`, `bin/pgv-mcp-token` | The read-only MCP server for AI agents, and the command that hands out its tokens. |
 | `.github/workflows/build.yml` | Checks the PHP syntax and builds the image. It runs `test/smoke.sh`, then pushes to `ghcr.io/mswietlicki/phpgedview` on `main`. |
 | `docker-compose.yml`, `config/`, `index/`, `media/` | A local test run. |
 
@@ -43,6 +45,7 @@ Since the PHP 8.4 image, Apache itself refuses `index/` and the other code folde
 | `PGV_ALLOW_INSTALL` | `0` | Set `1` to open `install.php` for a first setup. |
 | `PGV_DEFAULT_LANGUAGE` | `polish` | The language every visitor sees until they pick another one. A user's own setting still wins. Empty: the browser's language, as upstream. |
 | `TZ` | `Europe/Warsaw` | Also PHP's time zone, for "server time" and change dates. |
+| `PGV_MCP_ALLOW_PROXIED` | `0` | Set `1` to let the MCP server answer requests that came through a reverse proxy. |
 
 ## Changes to what visitors see
 
@@ -69,6 +72,53 @@ python test/edits.py --data index.tgz --image phpgedview:test --port-in 8080 --e
 `test/edits.py` logs in as the test administrator, edits and accepts a record, uploads a photo, and checks that an uploaded `.php` file never runs.
 
 `cmp/diff.txt` lists every page that differs and any page that shows a PHP error. `cmp/*-server.log` and `cmp/*-pgv.log` hold Apache's and PhpGedView's logs from both runs.
+
+## MCP server for AI agents
+
+`mcp.php` is a read-only [MCP](https://modelcontextprotocol.io) server. AI agents (Claude, an assistant on another machine, any MCP client) can search the tree and read it, and never change it.
+
+- **Who sees what:** every token belongs to a site account, and an agent using it sees exactly what that person sees when logged in, through PhpGedView's own privacy rules. With an account that has no access to the tree, the agent sees what a visitor sees.
+- **Where it answers:** the local network only. Apache and `mcp.php` refuse every request that came through a reverse proxy (it carries `X-Forwarded-For`, `X-Real-IP` or `Forwarded`), so the public site never serves it. Set `PGV_MCP_ALLOW_PROXIED=1` to change that. Requests from web pages (with an `Origin` header) are refused too.
+- **Off until a token exists.** Without one, `mcp.php` answers 404.
+
+Hand out and revoke tokens in the container. A token is printed once; only its SHA-256 is kept, in `index/mcp_tokens.php`.
+
+```sh
+docker exec <container> pgv-mcp-token create <username> [label]
+docker exec <container> pgv-mcp-token list
+docker exec <container> pgv-mcp-token revoke <id|label>
+```
+
+Connect a client to `http://<server>:<port>/mcp.php` (Streamable HTTP) with the header `Authorization: Bearer <token>`. For Claude Code:
+
+```sh
+claude mcp add --transport http family-tree http://<server>:<port>/mcp.php --header "Authorization: Bearer <token>"
+```
+
+| Tool | What it gives |
+|---|---|
+| `get_tree_info` | The tree's title, counts, common surnames, and the account the agent acts as |
+| `search_people` | People by name (Polish letters optional), optionally by birth years |
+| `get_person` | A person's names, events and facts, parents and siblings, spouses and children, notes, sources and photos (with URLs) |
+| `get_family` | A family's husband, wife, events and children |
+| `get_ancestors` | Ancestors by generation, numbered as an ahnentafel, with "father's mother"-style relations |
+| `get_descendants` | Descendants as a tree, through each marriage |
+| `get_relationship` | The shortest chain between two people, e.g. "mother's sister" |
+| `get_anniversaries` | Birthdays and wedding and death anniversaries in a range of days |
+| `search_places` | Places by name, and who had events there |
+| `get_record` | A source, note, repository or photo, with the people linked to it |
+
+The transport is MCP's Streamable HTTP, answered with plain JSON: one JSON-RPC message per POST, no event streams, no MCP sessions. The server keeps no PHP session and sends no cookie. `mcp.php` starts PhpGedView as the token's account for that one request, as a login would.
+
+`test/mcp_test.py` checks the server on a copy of a site's data:
+- the tokens and the refused requests;
+- every tool on every record;
+- that an account without access sees a person's details exactly when an anonymous visitor of the site does;
+- that no PHP warnings appear.
+
+```sh
+python test/mcp_test.py --data index.tgz --image phpgedview:test
+```
 
 ## Run locally
 

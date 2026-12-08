@@ -57,6 +57,13 @@ expect modules/googlemap/leaflet/leaflet.js             '200'
 expect modules/googlemap/leaflet/images/marker-icon.png '200'
 expect modules/googlemap/gmaps-leaflet.js               '200'
 expect modules/googlemap/map_scripts.php                '403'
+# The MCP server: off while no token exists, its code never served, and never
+# answering through a reverse proxy. (test/mcp_test.py tests the rest on real data.)
+expect mcp.php                    '404'
+expect includes/mcp/server.php    '403'
+c=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-Forwarded-For: 203.0.113.9' "http://127.0.0.1:$PORT/mcp.php")
+[ "$c" = 403 ] && echo "ok   mcp.php through a proxy -> 403" || { echo "FAIL mcp.php through a proxy -> $c (want 403)"; fail=1; }
+docker exec "$NAME" pgv-mcp-token list | grep -q 'no tokens' && echo "ok   pgv-mcp-token runs" || { echo "FAIL pgv-mcp-token list"; fail=1; }
 hdr=$(curl -s -D - -o /dev/null "http://127.0.0.1:$PORT/index.php")
 echo "$hdr" | grep -qi '^x-powered-by' && { echo "FAIL X-Powered-By is sent"; fail=1; } || echo "ok   no X-Powered-By"
 echo "$hdr" | grep -qi '^x-content-type-options: nosniff' && echo "ok   nosniff" || { echo "FAIL no nosniff"; fail=1; }
